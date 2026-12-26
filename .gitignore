@@ -1,0 +1,10 @@
+/construye/
+/salida/
+.gradle/
+build/
+.cxx/
+local.properties
+.idea/
+*.jks
+__pycache__/
+.DS_Store

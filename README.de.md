@@ -1,0 +1,50 @@
+<p align="center"><img src="docs/icono.svg" width="110" alt="RadioChat"></p>
+<h1 align="center">RadioChat für Android</h1>
+<p align="center">Chatten per Funkgerät, ohne Netz und ohne Internet.</p>
+
+<p align="center">
+  <a href="README.md"><img src="docs/banderas/es.svg" width="24" alt=""> Español</a> &nbsp;·&nbsp;
+  <a href="README.en.md"><img src="docs/banderas/en.svg" width="24" alt=""> English</a> &nbsp;·&nbsp;
+  <a href="README.fr.md"><img src="docs/banderas/fr.svg" width="24" alt=""> Français</a> &nbsp;·&nbsp;
+  <a href="README.it.md"><img src="docs/banderas/it.svg" width="24" alt=""> Italiano</a> &nbsp;·&nbsp;
+  <a href="README.de.md"><img src="docs/banderas/de.svg" width="24" alt=""> <b>Deutsch</b></a>
+</p>
+
+<p align="center"><a href="../../releases/latest"><b>⬇ APK herunterladen</b></a> &nbsp; <a href="../../actions/workflows/apk.yml"><img src="../../actions/workflows/apk.yml/badge.svg" alt="APK"></a></p>
+
+![Bildschirme von RadioChat](docs/img/app.de.webp)
+
+Du schreibst, und das Telefon sendet den Text als Ton von einer Sekunde über dein Handfunkgerät. Andere Telefone und Computer mit RadioChat empfangen ihn, bestätigen ihn und bringen ihn zu denen, die dich nicht direkt hören.
+
+- **✓ und ✓✓** wie in jedem Chat, mit Wiederholungen. Ist jemand außer Reichweite, wartet die Nachricht.
+- **Netz:** Nachrichten wandern von Station zu Station. Im **Relaisbetrieb** dient ein Telefon mit Funkgerät an einem hohen Ort allen.
+- **Hört weiter zu** bei ausgeschaltetem Bildschirm, benachrichtigt und lässt dich direkt antworten.
+- Versteht sich mit RadioChat für Computer und mit der ursprünglichen App [Rattlegram](https://github.com/aicodix/rattlegram), die nicht bestätigt.
+- Keine Werbung, kein Konto, keine Internetberechtigung. Fünf Sprachen, helles und dunkles Design.
+
+> **Alles wird unverschlüsselt gesendet**, und die App **sendet von selbst** (sie kündigt sich an, bestätigt und leitet weiter). Auf PMR446 sind in vielen Ländern weder Daten noch Feststationen oder Relais erlaubt. Prüfe die Vorschriften, besonders bevor du ein Relais laufen lässt.
+
+## Loslegen
+1. Installiere die APK (Android 8 oder neuer). Das Telefon fragt nach der Erlaubnis, Apps aus dieser Quelle zu installieren.
+2. Gib deiner Station einen Namen und erlaube das Mikrofon: Darüber kommt das Funkgerät herein.
+3. Stelle das Funkgerät auf **VOX**, hohe Empfindlichkeit, ohne Roger-Beep.
+4. Verbinde Telefon und Funkgerät mit einem Audiokabel oder halte sie nah zusammen: Lautsprecher an Mikrofon.
+5. Tippe unter **Radio** auf „2 s Ton senden“. Das Funkgerät muss auf Senden gehen. Wenn nicht, mach lauter.
+
+Zum Ausprobieren ohne Funkgeräte genügen zwei Telefone nebeneinander, über den Lautsprecher.
+
+| Wenn das passiert | Versuche |
+|---|---|
+| Es kommt nichts an, aber der Ton ist zu hören | Vorlaufton auf 800 oder 1000 ms erhöhen |
+| Nachrichten kommen an, aber keine ✓✓ | „Wartezeit vor dem Antworten“ auf 2500 ms erhöhen |
+| Das Funkgerät sendet von allein | Das sind Töne des Telefons: „Bitte nicht stören“ einschalten |
+| Kein Empfang bei ausgeschaltetem Bildschirm | Einstellungen → Energiesparen ausschalten |
+
+## Ein Relais
+Ein altes Telefon am Strom, mit Funkgerät an einem hohen Ort. Einschalten unter **Radio → Relaisbetrieb**. Es wiederholt einmal, was es für alle und für Gruppen hört, befördert adressierte Nachrichten und bewahrt die für Abwesende bis zu 72 Stunden auf. Eins pro Gebiet genügt. Nach einem Neustart des Telefons muss die App einmal geöffnet werden, weil Android das Mikrofon sonst nicht freigibt. Für schwer erreichbare Orte ist ein kleiner Computer mit RadioChat für Linux besser: Er hat denselben Modus.
+
+## Bauen
+`bash empaqueta/compila.sh`, mit JDK 17 oder neuer und dem Android SDK. Auf GitHub erledigt das `.github/workflows/apk.yml` und testet im Emulator. Damit sich jede Version über die vorige installieren lässt, brauchst du deinen eigenen Signaturschlüssel: `bash empaqueta/crea_firma.sh`. Das Protokoll steht in [PROTOCOLO.md](PROTOCOLO.md) (auf Spanisch).
+
+## Stand und Lizenz
+Experimentell, in der Simulation getestet. [GPL-3.0](LICENSE). Das Modem stammt von [Rattlegram](https://github.com/aicodix/rattlegram), von Ahmet Inan, mit eigener Lizenz in `app/src/main/cpp/rattlegram/LICENSE`.

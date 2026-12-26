@@ -1,0 +1,69 @@
+<p align="center"><img src="docs/icono.svg" width="110" alt="RadioChat"></p>
+<h1 align="center">RadioChat para Android</h1>
+<p align="center">Un chat por walkie, sin cobertura ni Internet.</p>
+
+<p align="center">
+  <a href="README.md"><img src="docs/banderas/es.svg" width="24" alt=""> <b>Español</b></a> &nbsp;·&nbsp;
+  <a href="README.en.md"><img src="docs/banderas/en.svg" width="24" alt=""> English</a> &nbsp;·&nbsp;
+  <a href="README.fr.md"><img src="docs/banderas/fr.svg" width="24" alt=""> Français</a> &nbsp;·&nbsp;
+  <a href="README.it.md"><img src="docs/banderas/it.svg" width="24" alt=""> Italiano</a> &nbsp;·&nbsp;
+  <a href="README.de.md"><img src="docs/banderas/de.svg" width="24" alt=""> Deutsch</a>
+</p>
+
+<p align="center"><a href="../../releases/latest"><b>⬇ Descargar el APK</b></a> &nbsp; <a href="../../actions/workflows/apk.yml"><img src="../../actions/workflows/apk.yml/badge.svg" alt="APK"></a></p>
+
+![Pantallas de RadioChat](docs/img/app.es.webp)
+
+Escribes, y el teléfono transmite el texto como un sonido de un segundo por tu walkie. Los demás teléfonos y ordenadores con RadioChat lo
+reciben, lo confirman y lo llevan a quien no os oye directamente.
+
+- **✓ y ✓✓** como en cualquier chat, con reintentos. Si alguien está fuera de alcance, el mensaje espera.
+- **Red:** los mensajes pasan de estación en estación. Con el **modo repetidor**, un teléfono con su walkie en un sitio alto da servicio a todos.
+- **Sigue escuchando** con la pantalla apagada, avisa y deja contestar desde la notificación.
+- Se entiende con RadioChat para ordenador (0.12.0 o posterior) y con la app [Rattlegram](https://github.com/aicodix/rattlegram) original, que no confirma.
+- Sin anuncios, sin cuentas y sin permiso de Internet. Cinco idiomas, tema claro y oscuro.
+
+> **Todo va en claro** y la app **transmite sola** (se anuncia, confirma y reenvía). En PMR446 muchos países no admiten datos, ni estaciones
+> fijas o repetidores. Consulta tu normativa antes de usarla, sobre todo antes de dejar un repetidor funcionando.
+
+## Empezar
+1. Instala el APK (Android 8 o posterior). El teléfono pedirá permiso para instalar apps de esa procedencia.
+2. Ponle un nombre a tu estación y acepta el permiso del micrófono: es por donde entra el walkie.
+3. Pon el walkie en **VOX**, con sensibilidad alta y sin roger beep.
+4. Une el teléfono y el walkie con un cable de audio, o acércalos: altavoz con micrófono.
+5. En **Radio**, pulsa «Transmitir 2 s de tono». El walkie tiene que ponerse a transmitir. Si no, sube el volumen.
+
+Para probar sin walkies bastan dos teléfonos cerca, por el altavoz.
+
+| Si pasa esto | Prueba |
+|---|---|
+| Al otro lado no llega nada, pero se oye el tono | Sube «Tono previo» a 800 o 1000 ms |
+| Llegan los mensajes, pero no los ✓✓ | Sube «Espera antes de contestar» a 2500 ms |
+| El walkie transmite solo | Son sonidos del teléfono: activa «No molestar» |
+| Deja de recibir con la pantalla apagada | Ajustes → Quitar el ahorro de batería |
+
+## Un repetidor
+Un teléfono viejo, enchufado, con su walkie y en un sitio alto. Actívalo en **Radio → Modo repetidor**. Repite una vez lo que oye para todos y para
+los grupos, lleva los mensajes dirigidos y guarda hasta 72 horas los de quien no está. Con uno por zona basta: más de uno a la vista gasta canal.
+Si el teléfono se reinicia hay que abrir la app una vez, porque Android no deja encender el micrófono sin que alguien la abra. Para un sitio de
+difícil acceso es mejor un ordenador pequeño con RadioChat para Linux, que tiene el mismo modo.
+
+## Compilar
+`bash empaqueta/compila.sh`, con un JDK 17 o posterior y el SDK de Android. En GitHub lo hace `.github/workflows/apk.yml`, que además lo prueba en
+un emulador. Para que cada versión se instale encima de la anterior necesitas tu propia firma: `bash empaqueta/crea_firma.sh`.
+```
+git tag v0.1.0 && git push origin v0.1.0
+```
+
+## Por dentro
+`nucleo/` red y módem, en Java sin nada de Android · `assets/web/` pantalla · `cpp/` módem · `pc/` pruebas en el ordenador:
+```
+bash pc/prueba.sh                              la red, con el tiempo acelerado
+bash pc/prueba.sh Simulador                    la app en el navegador, con estaciones simuladas
+python3 pc/prueba_interop.py ../radiochat      contra RadioChat para ordenador, por audio
+```
+El protocolo está en [PROTOCOLO.md](PROTOCOLO.md) y es el mismo en los dos programas: un cambio hay que hacerlo en ambos.
+
+## Estado y licencia
+Versión experimental, probada en simulación. Licencia [GPL-3.0](LICENSE). El módem es de [Rattlegram](https://github.com/aicodix/rattlegram), de Ahmet Inan,
+con su licencia en `app/src/main/cpp/rattlegram/LICENSE`.

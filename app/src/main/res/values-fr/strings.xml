@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="canal_radio">Radio allumée</string>
+    <string name="canal_mensajes">Messages</string>
+    <string name="escuchando">RadioChat est à l\'écoute</string>
+    <string name="escuchando_texto">Il reçoit les messages écran éteint</string>
+    <string name="escuchando_repetidor">Il répète pour tous ce qu\'il entend</string>
+    <string name="apagar">Éteindre</string>
+    <string name="responder">Répondre</string>
+    <string name="mensaje">Message</string>
+    <string name="todos">Tous</string>
+    <string name="tu">Vous</string>
+</resources>

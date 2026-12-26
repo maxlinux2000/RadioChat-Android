@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app" translatable="false">RadioChat</string>
+    <string name="canal_radio">Radio on</string>
+    <string name="canal_mensajes">Messages</string>
+    <string name="escuchando">RadioChat is listening</string>
+    <string name="escuchando_texto">It will receive messages with the screen off</string>
+    <string name="escuchando_repetidor">Repeating for everyone what it hears</string>
+    <string name="apagar">Turn off</string>
+    <string name="responder">Reply</string>
+    <string name="mensaje">Message</string>
+    <string name="todos">Everyone</string>
+    <string name="tu">You</string>
+</resources>

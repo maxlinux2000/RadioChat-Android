@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="canal_radio">Funk eingeschaltet</string>
+    <string name="canal_mensajes">Nachrichten</string>
+    <string name="escuchando">RadioChat hört zu</string>
+    <string name="escuchando_texto">Empfängt Nachrichten bei ausgeschaltetem Bildschirm</string>
+    <string name="escuchando_repetidor">Wiederholt für alle, was es hört</string>
+    <string name="apagar">Ausschalten</string>
+    <string name="responder">Antworten</string>
+    <string name="mensaje">Nachricht</string>
+    <string name="todos">Alle</string>
+    <string name="tu">Du</string>
+</resources>

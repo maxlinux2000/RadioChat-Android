@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(radiochat CXX)
+set(CMAKE_CXX_STANDARD 17)
+add_library(radiochat SHARED radiochat.cpp)
+target_compile_options(radiochat PRIVATE -O3 -ffast-math -fno-exceptions -fno-rtti -fvisibility=hidden)
+target_link_options(radiochat PRIVATE -Wl,--build-id=none -Wl,-z,max-page-size=16384)

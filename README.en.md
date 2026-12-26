@@ -1,0 +1,50 @@
+<p align="center"><img src="docs/icono.svg" width="110" alt="RadioChat"></p>
+<h1 align="center">RadioChat for Android</h1>
+<p align="center">Chat over a walkie-talkie, with no coverage and no Internet.</p>
+
+<p align="center">
+  <a href="README.md"><img src="docs/banderas/es.svg" width="24" alt=""> Español</a> &nbsp;·&nbsp;
+  <a href="README.en.md"><img src="docs/banderas/en.svg" width="24" alt=""> <b>English</b></a> &nbsp;·&nbsp;
+  <a href="README.fr.md"><img src="docs/banderas/fr.svg" width="24" alt=""> Français</a> &nbsp;·&nbsp;
+  <a href="README.it.md"><img src="docs/banderas/it.svg" width="24" alt=""> Italiano</a> &nbsp;·&nbsp;
+  <a href="README.de.md"><img src="docs/banderas/de.svg" width="24" alt=""> Deutsch</a>
+</p>
+
+<p align="center"><a href="../../releases/latest"><b>⬇ Download the APK</b></a> &nbsp; <a href="../../actions/workflows/apk.yml"><img src="../../actions/workflows/apk.yml/badge.svg" alt="APK"></a></p>
+
+![RadioChat screens](docs/img/app.en.webp)
+
+You type, and the phone sends the text through your handheld as a one-second sound. Other phones and computers running RadioChat receive it, confirm it and carry it to those who cannot hear you directly.
+
+- **✓ and ✓✓** as in any chat, with retries. If someone is out of range, the message waits.
+- **Network:** messages hop from station to station. In **repeater mode**, a phone with its handheld on high ground serves everyone.
+- **Keeps listening** with the screen off, notifies you and lets you reply from the notification.
+- Works with RadioChat for computers and with the original [Rattlegram](https://github.com/aicodix/rattlegram) app, which does not confirm.
+- No ads, no accounts and no Internet permission. Five languages, light and dark theme.
+
+> **Everything is sent in the clear** and the app **transmits by itself** (it announces, confirms and relays). On PMR446 many countries do not allow data, or base stations and repeaters. Check your rules first, especially before leaving a repeater running.
+
+## Getting started
+1. Install the APK (Android 8 or later). The phone will ask for permission to install apps from that source.
+2. Name your station and accept the microphone permission: that is where the handheld comes in.
+3. Set the handheld to **VOX**, high sensitivity, roger beep off.
+4. Join phone and handheld with an audio cable, or hold them close: speaker to microphone.
+5. In **Radio**, press "Transmit a 2 s tone". The handheld must start transmitting. If not, turn the volume up.
+
+To try it without handhelds, two phones side by side are enough, using the speaker.
+
+| If this happens | Try |
+|---|---|
+| Nothing arrives, but the tone is heard | Raise the lead-in tone to 800 or 1000 ms |
+| Messages arrive, but not the ✓✓ | Raise "Wait before replying" to 2500 ms |
+| The handheld transmits by itself | Those are phone sounds: turn on "Do not disturb" |
+| It stops receiving with the screen off | Settings → Turn off battery saving |
+
+## A repeater
+An old phone, plugged in, with its handheld on high ground. Turn it on in **Radio → Repeater mode**. It repeats once what it hears for everyone and for groups, carries addressed messages and keeps those for absent stations for up to 72 hours. One per area is enough. After a phone restart the app must be opened once, because Android does not let it use the microphone otherwise. For places that are hard to reach, a small computer with RadioChat for Linux is better: it has the same mode.
+
+## Building
+`bash empaqueta/compila.sh`, with JDK 17 or later and the Android SDK. On GitHub, `.github/workflows/apk.yml` does it and tests it in an emulator. For each version to install over the previous one you need your own signing key: `bash empaqueta/crea_firma.sh`. The protocol is described in [PROTOCOLO.md](PROTOCOLO.md) (in Spanish).
+
+## Status and licence
+Experimental, tested in simulation. [GPL-3.0](LICENSE). The modem is from [Rattlegram](https://github.com/aicodix/rattlegram), by Ahmet Inan, under its own licence in `app/src/main/cpp/rattlegram/LICENSE`.

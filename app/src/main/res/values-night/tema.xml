@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="cabecera">#16292a</color>
+    <color name="panel">#1b2227</color>
+    <style name="Tema" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">#16292a</item>
+        <item name="android:colorPrimaryDark">#16292a</item>
+        <item name="android:colorAccent">#2f9a8f</item>
+        <item name="android:windowBackground">@color/panel</item>
+        <item name="android:statusBarColor">#16292a</item>
+        <item name="android:navigationBarColor">#1b2227</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27" xmlns:tools="http://schemas.android.com/tools">false</item>
+    </style>
+</resources>
