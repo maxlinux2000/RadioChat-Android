@@ -30,8 +30,11 @@ function una(i){const s=Ordenes.sabe(S.ms.values(),i),di=x=>()=>{if(orden("orden
 function escribe(i=""){const n=el("input","may"),c=el("input","may"),g=el("form"),a=(t,x)=>{const l=el("label","",t);l.append(x);return l};n.value=i;n.placeholder="30XYZ123";n.maxLength=9;c.placeholder="ABCD-EFGH-JKLM-NPQR";c.maxLength=24;for(const x of[n,c]){x.autocomplete="off";x.spellcheck=false}
  g.append(a(_("Estación"),n),a(_("Clave"),c),P(_("Si escribes el nombre de este teléfono, será la clave que obedezca.")),fila(B(_("Guardar"),()=>g.requestSubmit(),"fuerte")));g.onsubmit=e=>{e.preventDefault();const q=n.value.trim().toUpperCase();if(!c.value.trim())return c.focus();if(orden("llave",q,c.value)){cierraHoja();luego(()=>muestra(q===S.cfg.nombre?lista:()=>una(q)))}};hoja(_("Escribir una clave"),g);(i?c:n).focus()}
 /* de un QR: siempre se pregunta, porque también puede abrirlo un enlace de una web */
-function recibe(i,c){i=i.toUpperCase();if(!S.cfg.nombre)return tostada(_("Primero ponle nombre a tu estación"));const yo=i===S.cfg.nombre;cierraHoja();
- confirma(yo?_("¿Obedecer a quien tenga esta clave?"):_("¿Guardar la clave para mandar a {e}?",{e:i}),yo?_("Obedecer"):_("Guardar"),()=>{if(orden("llave",i,c))luego(()=>muestra(yo?lista:()=>una(i)))})}
+function recibe(i,c){i=i.toUpperCase();const mio=S.cfg.nombre,cierra=f=>()=>{cierraHoja();luego(f)};
+ const obedece=()=>{if(i!==S.cfg.nombre&&!orden("ajusta","nombre",i))return empieza();if(!orden("llave",i,c))return empieza();if(!mio)orden("enciende");tostada(_("Hecho: {e} acepta órdenes de quien tenga esa clave",{e:i}));muestra(lista)};
+ const manda=()=>{if(orden("llave",i,c))muestra(()=>una(i))},cancela=B(_("Cancelar"),cierra(empieza));cierraHoja();
+ luego(()=>{if(i===mio)return hoja(_("¿Dejar que controlen este móvil?"),P(_("Quien tenga la clave de este QR podrá parar y reanudar el modo repetidor.")),...(S.cfg.mando&&S.cfg.mando!==c.toUpperCase()?[P(_("Sustituye a la clave que ya tenía."))]:[]),fila(B(_("Aceptar"),cierra(obedece),"fuerte"),cancela));
+  hoja(_("Este QR es para {e}",{e:i}),P(mio?_("Este móvil se llama {e}. ¿Qué quieres hacer?",{e:mio}):_("Este móvil aún no tiene nombre. ¿Qué quieres hacer?")),B(_("Llamarlo {e} y dejar que lo controlen",{e:i}),cierra(obedece),"op"),...(mio?[B(_("Controlar {e} desde este móvil",{e:i}),cierra(manda),"op")]:[]),fila(cancela))})}
 
 function arranque(si,c){if(!si)return void orden("ajusta","arranque",0);if(!orden("ajusta","arranque",1)){c.checked=false;return}}
 return{abre:()=>muestra(lista),una:i=>muestra(()=>una(i)),recibe,pinta,puede,arranque}})();
