@@ -49,14 +49,19 @@ Para probar sin walkies bastan dos teléfonos cerca, por el altavoz.
 ## Un repetidor
 Un teléfono viejo, enchufado, con su walkie y en un sitio alto. Actívalo en **Radio → Modo repetidor**. Repite una vez lo que oye para todos y para
 los grupos, lleva los mensajes dirigidos y guarda hasta 72 horas los de quien no está. Con uno por zona basta: más de uno a la vista gasta canal.
-Si el teléfono se reinicia hay que abrir la app una vez, porque Android no deja encender el micrófono sin que alguien la abra. Para un sitio de
-difícil acceso es mejor un ordenador pequeño con RadioChat para Linux, que tiene el mismo modo.
+
+Para **que arranque solo** al encender el móvil: *Ajustes → Arrancar con el móvil*. El móvil no puede tener PIN ni patrón, y hay que darle a la app el permiso «Mostrar
+sobre otras apps» o usarla como pantalla de inicio, que es lo más seguro en un móvil dedicado. Pruébalo reiniciando antes de dejarlo en el monte: cada marca pone
+sus trabas. Si se queda sin batería, casi ningún móvil se enciende solo al volver la corriente.
+
+**Mando a distancia** (*Radio → Mando a distancia*): apaga, enciende y pregunta por radio cómo está el repetidor y cuánta batería le queda. RadioChat para ordenador crea la
+clave y enseña un QR; escanéalo con el móvil del repetidor y con el que vaya a mandar. Las órdenes van en claro, con un código que solo vale una vez.
 
 ## Compilar
 `bash empaqueta/compila.sh`, con un JDK 17 o posterior y el SDK de Android. En GitHub lo hace `.github/workflows/apk.yml`, que además lo prueba en
 un emulador. Para que cada versión se instale encima de la anterior necesitas tu propia firma: `bash empaqueta/crea_firma.sh`.
 ```
-git tag v0.4.0 && git push origin v0.4.0
+git tag v0.5.0 && git push origin v0.5.0
 ```
 
 ## Por dentro
@@ -70,5 +75,5 @@ El protocolo está en [PROTOCOLO.md](PROTOCOLO.md) y es el mismo en los dos prog
 
 ## Estado y licencia
 Versión experimental, probada en simulación. Licencia [GPL-3.0](LICENSE). El módem es de [Rattlegram](https://github.com/aicodix/rattlegram), de Ahmet Inan,
-con su licencia en `app/src/main/cpp/rattlegram/LICENSE`.
+con su licencia en `app/src/main/cpp/rattlegram/LICENSE`. QR: [ZXing](https://github.com/zxing/zxing) (Apache 2.0, `app/src/main/java/com/google/zxing/LICENSE`).
 Mapa: Natural Earth y [GeoNames](https://www.geonames.org) (CC BY 4.0).

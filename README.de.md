@@ -44,11 +44,15 @@ Zum Ausprobieren ohne Funkgeräte genügen zwei Telefone nebeneinander, über de
 | Kein Empfang bei ausgeschaltetem Bildschirm | Einstellungen → Energiesparen ausschalten |
 
 ## Ein Relais
-Ein altes Telefon am Strom, mit Funkgerät an einem hohen Ort. Einschalten unter **Radio → Relaisbetrieb**. Es wiederholt einmal, was es für alle und für Gruppen hört, befördert adressierte Nachrichten und bewahrt die für Abwesende bis zu 72 Stunden auf. Eins pro Gebiet genügt. Nach einem Neustart des Telefons muss die App einmal geöffnet werden, weil Android das Mikrofon sonst nicht freigibt. Für schwer erreichbare Orte ist ein kleiner Computer mit RadioChat für Linux besser: Er hat denselben Modus.
+Ein altes Telefon am Strom, mit Funkgerät an einem hohen Ort. Einschalten unter **Radio → Relaisbetrieb**. Es wiederholt einmal, was es für alle und für Gruppen hört, befördert adressierte Nachrichten und bewahrt die für Abwesende bis zu 72 Stunden auf. Eins pro Gebiet genügt.
+
+Damit er beim Einschalten des Handys **von selbst startet**: *Einstellungen → Mit dem Handy starten*. Das Handy darf weder PIN noch Muster haben, und die App braucht die Berechtigung „Über anderen Apps einblenden“ oder muss der Startbildschirm sein, was bei einem eigenen Handy am sichersten ist. Teste es mit einem Neustart, bevor du es auf dem Berg lässt: Jede Marke hat eigene Hürden. Ist der Akku leer, schaltet sich kaum ein Handy von selbst ein, wenn der Strom zurückkommt.
+
+**Fernsteuerung** (*Radio → Fernsteuerung*): Repeater per Funk aus- und einschalten, Zustand und Akkustand abfragen. RadioChat für Computer erstellt den Schlüssel und zeigt einen QR-Code; scanne ihn mit dem Repeater-Handy und mit dem, das steuern soll. Befehle gehen im Klartext, mit einem Code, der nur einmal gilt.
 
 ## Bauen
 `bash empaqueta/compila.sh`, mit JDK 17 oder neuer und dem Android SDK. Auf GitHub erledigt das `.github/workflows/apk.yml` und testet im Emulator. Damit sich jede Version über die vorige installieren lässt, brauchst du deinen eigenen Signaturschlüssel: `bash empaqueta/crea_firma.sh`. Das Protokoll steht in [PROTOCOLO.md](PROTOCOLO.md) (auf Spanisch).
 
 ## Stand und Lizenz
-Experimentell, in der Simulation getestet. [GPL-3.0](LICENSE). Das Modem stammt von [Rattlegram](https://github.com/aicodix/rattlegram), von Ahmet Inan, mit eigener Lizenz in `app/src/main/cpp/rattlegram/LICENSE`.
+Experimentell, in der Simulation getestet. [GPL-3.0](LICENSE). Das Modem stammt von [Rattlegram](https://github.com/aicodix/rattlegram), von Ahmet Inan, mit eigener Lizenz in `app/src/main/cpp/rattlegram/LICENSE`. QR: [ZXing](https://github.com/zxing/zxing) (Apache 2.0, `app/src/main/java/com/google/zxing/LICENSE`).
 Karte: Natural Earth und [GeoNames](https://www.geonames.org) (CC BY 4.0).

@@ -44,11 +44,15 @@ Per provare senza walkie-talkie bastano due telefoni vicini, con l'altoparlante.
 | Non riceve più a schermo spento | Impostazioni → Disattiva il risparmio batteria |
 
 ## Un ripetitore
-Un vecchio telefono, collegato alla corrente, con il suo walkie-talkie in un posto alto. Attivalo in **Radio → Modo ripetitore**. Ripete una volta ciò che sente per tutti e per i gruppi, porta i messaggi indirizzati e conserva fino a 72 ore quelli degli assenti. Ne basta uno per zona. Dopo un riavvio del telefono bisogna aprire l'app una volta, perché Android non consente altrimenti il microfono. Per un luogo difficile da raggiungere è meglio un piccolo computer con RadioChat per Linux, che ha lo stesso modo.
+Un vecchio telefono, collegato alla corrente, con il suo walkie-talkie in un posto alto. Attivalo in **Radio → Modo ripetitore**. Ripete una volta ciò che sente per tutti e per i gruppi, porta i messaggi indirizzati e conserva fino a 72 ore quelli degli assenti. Ne basta uno per zona.
+
+Perché **parta da solo** all'accensione del telefono: *Impostazioni → Avvia con il telefono*. Il telefono non può avere PIN né sequenza, e l'app ha bisogno del permesso «Mostra sopra altre app» o di essere la schermata Home, la scelta più sicura per un telefono dedicato. Provalo con un riavvio prima di lasciarlo in montagna: ogni marca mette i suoi ostacoli. Se la batteria si scarica, quasi nessun telefono si riaccende da solo quando torna la corrente.
+
+**Telecomando** (*Radio → Telecomando*): spegni e accendi il ripetitore via radio, chiedi come sta e quanta batteria ha. RadioChat per computer crea la chiave e mostra un QR; scansionalo con il telefono del ripetitore e con quello da cui comanderai. Gli ordini viaggiano in chiaro, con un codice che vale una sola volta.
 
 ## Compilare
 `bash empaqueta/compila.sh`, con un JDK 17 o successivo e l'SDK di Android. Su GitHub lo fa `.github/workflows/apk.yml`, che lo prova anche in un emulatore. Perché ogni versione si installi sopra la precedente serve la tua firma: `bash empaqueta/crea_firma.sh`. Il protocollo è descritto in [PROTOCOLO.md](PROTOCOLO.md) (in spagnolo).
 
 ## Stato e licenza
-Versione sperimentale, provata in simulazione. [GPL-3.0](LICENSE). Il modem è di [Rattlegram](https://github.com/aicodix/rattlegram), di Ahmet Inan, con la sua licenza in `app/src/main/cpp/rattlegram/LICENSE`.
+Versione sperimentale, provata in simulazione. [GPL-3.0](LICENSE). Il modem è di [Rattlegram](https://github.com/aicodix/rattlegram), di Ahmet Inan, con la sua licenza in `app/src/main/cpp/rattlegram/LICENSE`. QR: [ZXing](https://github.com/zxing/zxing) (Apache 2.0, `app/src/main/java/com/google/zxing/LICENSE`).
 Mappa: Natural Earth e [GeoNames](https://www.geonames.org) (CC BY 4.0).

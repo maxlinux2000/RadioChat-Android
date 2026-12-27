@@ -44,11 +44,15 @@ Pour essayer sans talkies, deux téléphones côte à côte suffisent, par le ha
 | Il ne reçoit plus écran éteint | Réglages → Désactiver l'économie de batterie |
 
 ## Un répéteur
-Un vieux téléphone, branché, avec son talkie sur un point haut. Activez-le dans **Radio → Mode répéteur**. Il répète une fois ce qu'il entend pour tous et pour les groupes, porte les messages adressés et garde jusqu'à 72 heures ceux des absents. Un par zone suffit. Après un redémarrage du téléphone, il faut ouvrir l'application une fois : Android n'autorise pas le micro autrement. Pour un lieu difficile d'accès, mieux vaut un petit ordinateur avec RadioChat pour Linux, qui a le même mode.
+Un vieux téléphone, branché, avec son talkie sur un point haut. Activez-le dans **Radio → Mode répéteur**. Il répète une fois ce qu'il entend pour tous et pour les groupes, porte les messages adressés et garde jusqu'à 72 heures ceux des absents. Un par zone suffit.
+
+Pour qu'il **démarre tout seul** à l'allumage du téléphone : *Réglages → Démarrer avec le téléphone*. Le téléphone ne doit avoir ni code PIN ni schéma, et l'appli a besoin de l'autorisation « Afficher par-dessus les autres applis » ou d'être l'écran d'accueil, le plus sûr pour un téléphone dédié. Essayez en le redémarrant avant de le laisser en hauteur : chaque marque a ses obstacles. Si la batterie se vide, presque aucun téléphone ne se rallume seul au retour du courant.
+
+**Télécommande** (*Radio → Télécommande*) : éteignez et allumez le répéteur par radio, demandez son état et sa batterie. RadioChat pour ordinateur crée la clé et montre un QR ; scannez-le avec le téléphone du répéteur et avec celui qui commandera. Les ordres passent en clair, avec un code qui ne sert qu'une fois.
 
 ## Compiler
 `bash empaqueta/compila.sh`, avec un JDK 17 ou ultérieur et le SDK Android. Sur GitHub, `.github/workflows/apk.yml` s'en charge et teste dans un émulateur. Pour que chaque version s'installe par-dessus la précédente, il faut votre propre signature : `bash empaqueta/crea_firma.sh`. Le protocole est décrit dans [PROTOCOLO.md](PROTOCOLO.md) (en espagnol).
 
 ## État et licence
-Version expérimentale, testée en simulation. [GPL-3.0](LICENSE). Le modem vient de [Rattlegram](https://github.com/aicodix/rattlegram), d'Ahmet Inan, avec sa licence dans `app/src/main/cpp/rattlegram/LICENSE`.
+Version expérimentale, testée en simulation. [GPL-3.0](LICENSE). Le modem vient de [Rattlegram](https://github.com/aicodix/rattlegram), d'Ahmet Inan, avec sa licence dans `app/src/main/cpp/rattlegram/LICENSE`. QR: [ZXing](https://github.com/zxing/zxing) (Apache 2.0, `app/src/main/java/com/google/zxing/LICENSE`).
 Carte : Natural Earth et [GeoNames](https://www.geonames.org) (CC BY 4.0).

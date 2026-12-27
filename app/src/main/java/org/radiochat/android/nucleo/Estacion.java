@@ -42,6 +42,8 @@ public final class Estacion {
     public interface Oyente {
         void cambio(String json);
         void llega(Mensaje m);
+        /** Carga en %, con un + detrás si está enchufado; "" si no se sabe. Va en la respuesta al mando a distancia. */
+        default String bateria() { return ""; }
     }
 
     private final Almacen almacen;
@@ -106,8 +108,12 @@ public final class Estacion {
     public synchronized double nivel() { return numero("nivel", 80) / 100.0; }
     public synchronized String valor(String k) { return ajuste(k, ""); }
     private long espera() { return numero("espera", 1500); }
-    private boolean reenvio() { return si("reenvio", true); }
-    private boolean repetidor() { return si("repetidor", false); }
+    private boolean reenvio() { return si("reenvio", true) && !parado(); }
+    private boolean repetidor() { return si("repetidor", false) && !parado(); }
+    private long largo(String k) { try { return Long.parseLong(ajuste(k, "0")); } catch (NumberFormatException e) { return 0; } }
+    /** Parado desde el mando a distancia: 0 no, -1 hasta nueva orden, o hasta qué hora. */
+    private boolean parado() { long h = largo("parado"); return h < 0 || h > aire.ahora(); }
+    private void apuntaAjuste(String k, String v) { cfg.put(k, v); almacen.ajusta(k, v); }
     private List<String> grupos() { String g = ajuste("grupos", ""); return g.isEmpty() ? new ArrayList<>() : Arrays.asList(g.split(" ")); }
 
     static boolean indicativo(String c) {
@@ -143,20 +149,22 @@ public final class Estacion {
             case "previo": v = tope(v, 0, 2000); break;
             case "espera": v = tope(v, 0, 5000); break;
             case "anuncio": v = tope(v, 0, 240); if (!v.equals("0") && Integer.parseInt(v) < 5) v = "5"; break;
-            case "reenvio": case "repetidor": case "contesta": case "seguir": case "asistente": v = tope(v, 0, 1); break;
+            case "reenvio": case "repetidor": case "contesta": case "seguir": case "asistente": case "arranque": v = tope(v, 0, 1); break;
             case "entrada": case "salida": break;
             case "avisos": if (!v.equals("no") && !v.equals("mio")) v = "todo"; break;
             default: throw new Aviso("Hay una opción no válida");
         }
         boolean mudanza = k.equals("zona") && !v.equals(ajuste("zona", ""));
         boolean primera = k.equals("nombre") && yo().isEmpty();
-        cfg.put(k, v);
-        almacen.ajusta(k, v);
+        apuntaAjuste(k, v);
+        if (k.equals("repetidor") && v.equals("1")) apuntaAjuste("parado", "0");
         if (primera || k.equals("repetidor") || k.equals("nombre")) programaAnuncio(aire.ahora() + 5000);
         // que los demás sepan dónde se está ahora; en coche se cambia de zona cada pocos minutos
         if (mudanza && numero("anuncio", 15) > 0) programaAnuncio(Math.max(aire.ahora(), anuncioUlt + 5 * MIN) + 5000 + azar.nextInt(20_000));
-        oyente.cambio("{\"t\":\"cfg\",\"cfg\":" + cfgJson() + "}");
+        avisaCfg();
     }
+
+    private void avisaCfg() { oyente.cambio("{\"t\":\"cfg\",\"cfg\":" + cfgJson() + "}"); }
 
     private static String tope(String v, int a, int b) {
         try { return "" + Math.max(a, Math.min(b, Integer.parseInt(v))); } catch (NumberFormatException e) { throw new Aviso("Hay un número no válido"); }
@@ -214,9 +222,99 @@ public final class Estacion {
         Mensaje n = new Mensaje();
         n.clase = Mensaje.OIDO; n.otro = mio ? autor : para == null ? TODOS : para; n.autor = autor; n.texto = texto; n.hora = t;
         n.estado = "recibido"; n.snr = r.snr; n.via = marca.isEmpty() ? "" : de; n.ref = ref == null ? -1 : Integer.parseInt(ref, 36);
+        Matcher o = Mando.FIRMADO.matcher(texto);
+        String responde = null;
+        if (mio && o.matches()) {                   // «auto» en uno recibido: la firma vale
+            boolean vuelta = o.group(1).startsWith("OK ") || o.group(1).startsWith("NO ");
+            if (vuelta) n.auto = respuesta(autor, o);
+            else if (n.auto = !ajuste("mando", "").isEmpty() && Mando.vale(ajuste("mando", ""), "O", autor, yo(), o)) responde = obedece(autor, o);
+        }
         nuevo(n);
         oyente.llega(n);
-        if (mio && !marca.equals(">")) contesta(autor, texto, r);
+        if (responde != null) escribe(autor, Mando.firma(ajuste("mando", ""), "R", yo(), autor, responde, Long.parseLong(o.group(2), 36)), true);
+        else if (mio && !marca.equals(">")) contesta(autor, texto, r);
+    }
+
+    // ---------------------------------------------------------------- mando a distancia
+    /** Cumple una orden con la firma ya comprobada. Devuelve lo que hay que contestar, o null para callar. */
+    private String obedece(String de, Matcher o) {
+        long n = Long.parseLong(o.group(2), 36), ultimo = largo("mando_n");
+        if (n == ultimo) return null;               // la misma otra vez: ya se contestó
+        if (n < ultimo) return sobra("mando|" + de) ? null : "NO VIEJA " + Mando.numero(ultimo);
+        apuntaAjuste("mando_n", "" + n);
+        String q = o.group(1);
+        if (!Mando.ORDEN.matcher(q).matches() || q.startsWith("BRG")) return "NO ORDEN";
+        String horas = "";
+        if (q.equals("RPT ON")) { apuntaAjuste("repetidor", "1"); apuntaAjuste("parado", "0"); }
+        else if (q.startsWith("RPT OFF")) {
+            horas = q.substring(7);
+            apuntaAjuste("parado", horas.isEmpty() ? "-1" : "" + (aire.ahora() + Long.parseLong(horas.substring(1, horas.length() - 1)) * HORA));
+        }
+        if (!q.equals("ESTADO")) { avisaCfg(); programaAnuncio(aire.ahora() + MIN); }
+        else if (parado() && largo("parado") > 0) horas = " " + Math.max(1, Math.min(99, (largo("parado") - aire.ahora() + HORA / 2) / HORA)) + "H";
+        String b = oyente.bateria();
+        return "OK RPT " + (repetidor() ? "ON" : "OFF" + horas) + (b.isEmpty() ? "" : " BAT " + b);
+    }
+
+    /** Contestación a una orden nuestra. Solo vale la de la última que se le mandó. */
+    private boolean respuesta(String de, Matcher o) {
+        String clave = ajuste("llave:" + de, "");
+        if (clave.isEmpty() || Long.parseLong(o.group(2), 36) != largo("llave_n:" + de) || !Mando.vale(clave, "R", de, yo(), o)) return false;
+        String q = o.group(1);
+        if (q.startsWith("NO VIEJA ")) {            // otro mando con el reloj adelantado: la siguiente pasará por delante
+            try { apuntaAjuste("llave_n:" + de, "" + Math.max(largo("llave_n:" + de), Long.parseLong(q.substring(9), 36))); } catch (NumberFormatException e) { return false; }
+        }
+        return true;
+    }
+
+    /** Manda una orden a una estación de la que se tiene la clave. */
+    public synchronized long ordena(String otro, String orden) {
+        String clave = ajuste("llave:" + otro, "");
+        if (clave.isEmpty()) throw new Aviso("Falta la clave de esa estación");
+        if (!Mando.ORDEN.matcher(orden).matches()) throw new Aviso("Hay una opción no válida");
+        // la hora sirve de contador: crece siempre, también si se manda desde varios sitios
+        long n = Math.max(largo("llave_n:" + otro) + 1, aire.ahora() / 1000);
+        long m = escribe(otro, Mando.firma(clave, "O", yo(), otro, orden, n), false);
+        apuntaAjuste("llave_n:" + otro, "" + n);
+        return m;
+    }
+
+    /** La clave de una estación: de otra, para mandarle; de la propia, para obedecer. Vacía: se olvida. */
+    public synchronized void llave(String otro, String clave) {
+        String c = clave.trim().isEmpty() ? "" : Mando.limpia(clave);
+        if (c == null) throw new Aviso("La clave son 16 letras y cifras, sin I, O, 0 ni 1");
+        if (otro.equals(yo()) && !c.isEmpty()) { obedecera(c); return; }
+        if (!NOMBRE.matcher(otro).matches() || otro.equals(yo())) throw new Aviso("Nombre de estación no válido, por ejemplo 30XYZ123");
+        if (!c.equals(ajuste("llave:" + otro, ""))) apuntaAjuste("llave_n:" + otro, "0");
+        apuntaAjuste("llave:" + otro, c);
+        avisaCfg();
+    }
+
+    /** Obedecer o no órdenes a distancia. Al activarlo se estrena clave. */
+    public synchronized void mando(boolean si) { obedecera(si ? Mando.nueva(azar) : ""); }
+
+    private void obedecera(String clave) {
+        if (!clave.equals(ajuste("mando", ""))) apuntaAjuste("mando_n", "0");      // con la misma, las órdenes ya usadas siguen sin valer
+        apuntaAjuste("mando", clave);
+        avisaCfg();
+    }
+
+    /** La clave guardada de otra estación, para enseñarla en un QR. */
+    public synchronized String clave(String otro) { return ajuste("llave:" + otro, ""); }
+
+    /** Para las notificaciones: una orden, sin el número ni el código. */
+    public static String legible(String texto) {
+        Matcher m = Mando.FIRMADO.matcher(texto);
+        return m.matches() ? "MANDO " + m.group(1) : texto;
+    }
+
+    public synchronized boolean repite() { return repetidor(); }
+
+    /** Vuelve a repetir sin esperar al mando. */
+    public synchronized void reanuda() {
+        apuntaAjuste("parado", "0");
+        programaAnuncio(aire.ahora() + 5000);
+        avisaCfg();
     }
 
     private boolean repetido(String autor, String marca, String para, String texto, String ref) {
@@ -406,11 +504,7 @@ public final class Estacion {
     private void contesta(String de, String texto, Modem.Rafaga r) {
         String q = texto.toUpperCase(Locale.ROOT);
         if (!si("contesta", true) || !(q.equals("INFO?") || q.equals("SNR?") || q.equals("HEARING?") || q.equals("GRID?"))) return;
-        long t = aire.ahora();
-        ArrayDeque<Long> h = contestadas.computeIfAbsent(de, k -> new ArrayDeque<>());
-        while (!h.isEmpty() && t - h.peek() > MIN) h.poll();
-        if (h.size() >= 4) return;                  // nadie puede tener la radio saturada
-        h.add(t);
+        if (sobra(de)) return;
         String s;
         if (q.equals("INFO?")) s = "INFO: " + ajuste("info", "");
         else if (q.equals("GRID?")) s = "GRID: " + ajuste("zona", "");
@@ -422,6 +516,16 @@ public final class Estacion {
         }
         if (s.endsWith(": ")) s += "-";
         escribe(de, s, true);
+    }
+
+    /** Nadie puede tener la radio saturada: 4 respuestas automáticas por minuto. */
+    private boolean sobra(String de) {
+        long t = aire.ahora();
+        ArrayDeque<Long> h = contestadas.computeIfAbsent(de, k -> new ArrayDeque<>());
+        while (!h.isEmpty() && t - h.peek() > MIN) h.poll();
+        if (h.size() >= 4) return true;
+        h.add(t);
+        return false;
     }
 
     // ---------------------------------------------------------------- envío
@@ -515,7 +619,12 @@ public final class Estacion {
     // ---------------------------------------------------------------- turnos
     public synchronized void tic() {
         long t = aire.ahora();
-        if (t - repaso > 500) { repaso = t; avisaCambios(); }
+        if (t - repaso > 500) {
+            repaso = t;
+            avisaCambios();
+            long h = largo("parado");
+            if (h > 0 && h <= t) reanuda();         // acabó la parada que se pidió por horas
+        }
         if (aire.emitiendo()) { transmitia = true; return; }
         if (transmitia) {
             transmitia = false;
@@ -592,7 +701,9 @@ public final class Estacion {
             }
         }
         for (Mensaje m : new ArrayList<>(pendientes.values())) {
-            if (t - m.hora > 72 * HORA || (m.clase == Mensaje.REPITE && t - m.hora > 3 * MIN)) { pon(m, "fallo"); continue; }
+            // una orden atrasada haría algo que ya no se quiere
+            if (t - m.hora > 72 * HORA || (t - m.hora > Mando.VIDA && Mando.LLEVADO.matcher(m.texto).matches()) || (m.clase == Mensaje.REPITE && t - m.hora > 3 * MIN)) { pon(m, "fallo"); continue; }
+            if (m.clase >= Mensaje.PASO && parado()) continue;       // se queda guardado hasta que se reanude
             // en camino y sin noticias: el ✓✓ pudo perderse. Se le repite a quien lo lleva, que contesta si ya llegó
             boolean repaso = m.estado.equals("camino") && m.clase == Mensaje.MIO && !m.via.isEmpty() && m.repasos < 2 && t - m.ultimo > (m.repasos + 1) * 90_000L
                     && vecinas().containsKey(m.via);
@@ -728,10 +839,14 @@ public final class Estacion {
 
     private String cfgJson() {
         String[] d = {"nombre", "", "zona", "", "info", "", "grupos", "", "nivel", "80", "previo", "600", "espera", "1500", "anuncio", "15",
-                "reenvio", "1", "repetidor", "0", "contesta", "1", "entrada", "", "salida", "", "avisos", "todo", "seguir", "0", "volumen", "80", "asistente", "0"};
+                "reenvio", "1", "repetidor", "0", "contesta", "1", "entrada", "", "salida", "", "avisos", "todo", "seguir", "0", "volumen", "80", "asistente", "0",
+                "mando", "", "parado", "0", "arranque", "0"};
         StringBuilder b = new StringBuilder("{");
         for (int i = 0; i < d.length; i += 2) b.append(i > 0 ? "," : "").append(Json.q(d[i])).append(':').append(Json.q(ajuste(d[i], d[i + 1])));
-        return b.append('}').toString();
+        // de las claves de otras solo se dice cuáles hay
+        List<String> v = new ArrayList<>();
+        for (Map.Entry<String, String> e : cfg.entrySet()) if (e.getKey().startsWith("llave:") && !e.getValue().isEmpty()) v.add(e.getKey().substring(6));
+        return b.append(",\"llaves\":").append(Json.q(String.join(" ", v))).append('}').toString();
     }
 
     public synchronized String todo() {

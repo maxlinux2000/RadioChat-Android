@@ -1,6 +1,9 @@
 package org.radiochat.android;
 
 import android.app.Application;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.os.BatteryManager;
 import android.os.Handler;
 import android.os.Looper;
 import java.security.SecureRandom;
@@ -36,8 +39,20 @@ public final class RadioChat extends Application implements Estacion.Oyente {
         Avisos.canales(this);
     }
 
+    /** Si la persona la dejó encendida. */
+    boolean quiereRadio() { return getSharedPreferences("radio", MODE_PRIVATE).getBoolean("encendida", true); }
+    void quiereRadio(boolean si) { getSharedPreferences("radio", MODE_PRIVATE).edit().putBoolean("encendida", si).apply(); }
+
+    @Override
+    public String bateria() {
+        Intent i = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+        int n = i == null ? -1 : i.getIntExtra(BatteryManager.EXTRA_LEVEL, -1), d = i == null ? 0 : i.getIntExtra(BatteryManager.EXTRA_SCALE, 0);
+        return n < 0 || d <= 0 ? "" : n * 100 / d + (i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0 ? "+" : "");
+    }
+
     @Override
     public void cambio(String json) {
+        if (json.startsWith("{\"t\":\"cfg\"")) principal.post(() -> { if (audio.encendida()) Avisos.renueva(this); });      // «repitiendo» o no
         principal.post(() -> { if (pantalla != null) pantalla.cambio(json); });
     }
 

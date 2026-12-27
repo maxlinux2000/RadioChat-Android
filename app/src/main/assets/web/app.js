@@ -26,7 +26,7 @@ function marcas(m){const e=el("span","v"),x={cola:"🕓",enviando:"↑",espera:"
 const decir=m=>({cola:_("En cola"),enviando:_("Transmitiendo"),espera:_("En espera de oírla"),enviado:_("Transmitido"),camino:_("En camino por {e}",{e:m.via}),entregado:m.via?_("Entregado por {e}",{e:m.via}):_("Entregado"),fallo:_("No entregado"),cancelado:_("Cancelado")}[m.estado]||"");
 function fila(i,u,p,t,n){const b=el("button","fila"),a=el("span","av"),d=el("div"),l=el("div","n"),q=el("div","p"),c=S.ct.get(i);avatar(a,i);b.dataset.i=i;l.append(el("b","",nombre(i)));if(c?.nota)l.append(el("i","",c.nota));if(c?.repetidor)l.append(el("span","tag",_("repetidor")));if(t)l.append(el("time","",t));if(u?.mio)q.append(marcas(u));q.append(el("span","t",p));if(n)q.append(el("b","globo",n));d.append(l,q);b.append(a,d);return b}
 function pintaChats(){const f=$("filtro").value.trim().toUpperCase(),v=[...conversas().values()].filter(c=>!f||c.i.includes(f)||(S.ct.get(c.i)?.nota||"").toUpperCase().includes(f)||[...S.ms.values()].some(m=>m.otro===c.i&&m.texto.toUpperCase().includes(f))).sort((a,b)=>b.t-a.t);
- $("chats").replaceChildren(...v.map(c=>fila(c.i,c.u,c.u?(difusion(c.i)&&!c.u.mio?c.u.autor+": ":"")+c.u.texto:c.i===TODOS?_("Mensajes para quien esté a la escucha"):_("Mensajes para el grupo"),c.u?cuando(c.t):"",c.n)));
+ $("chats").replaceChildren(...v.map(c=>fila(c.i,c.u,c.u?(difusion(c.i)&&!c.u.mio?c.u.autor+": ":"")+(Ordenes.lee(c.u)?.texto||c.u.texto):c.i===TODOS?_("Mensajes para quien esté a la escucha"):_("Mensajes para el grupo"),c.u?cuando(c.t):"",c.n)));
  if(!v.length)$("chats").append(el("p","vacio",_("Nada coincide.")));const n=[...S.ms.values()].filter(m=>!m.mio&&!m.leido).length;$("sinleer").hidden=!n;$("sinleer").textContent=n}
 function pintaGente(){const v=[...S.ct.values()].filter(c=>c.i!==S.cfg.nombre).sort((a,b)=>b.oido-a.oido),g=[[_("Se oyen aquí"),v.filter(c=>c.directa)],[_("A través de otras"),v.filter(c=>!c.directa&&c.via)],[_("Sin conexión ahora"),v.filter(c=>!c.directa&&!c.via)]].filter(x=>x[1].length);
  $("gente").replaceChildren(...g.flatMap(([t,l])=>[el("div","grupo",t),...l.map(c=>fila(c.i,null,[km(c.zona),como(c),c.directa?_("señal {n} dB",{n:db(c.snr)}):""].filter(Boolean).join(" · ")))]));
@@ -38,11 +38,11 @@ function pintaHilo(baja){const h=$("hilo"),abajo=baja||h.scrollHeight-h.scrollTo
  for(const m of v){if(dia(m.hora)!==d){d=dia(m.hora);f.append(el("div","dia",d));au=null}
   const quien=m.mio?"":m.autor+m.via,b=el("div","m"+(m.mio?" mio":"")+(quien===au?" sigue":"")),s=el("small");b.dataset.n=m.n;
   if(!m.mio&&difusion(S.otro)&&quien!==au){const a=el("span","a",m.autor);a.style.color=color(m.autor);b.append(a)}au=quien;ponTexto(b,m);
-  s.append((m.auto?_("Automático")+" · ":"")+(!m.mio&&m.via?_("por {e}",{e:m.via})+" · ":m.mio&&["camino","espera","fallo","cancelado"].includes(m.estado)?decir(m)+" · ":"")+hora(m.hora)+" ");if(m.mio)s.append(marcas(m));if(m.estado==="fallo")s.classList.add("mal");b.append(s);f.append(b)}
+  s.append((m.auto&&m.mio?_("Automático")+" · ":"")+(!m.mio&&m.via?_("por {e}",{e:m.via})+" · ":m.mio&&["camino","espera","fallo","cancelado"].includes(m.estado)?decir(m)+" · ":"")+hora(m.hora)+" ");if(m.mio)s.append(marcas(m));if(m.estado==="fallo")s.classList.add("mal");b.append(s);f.append(b)}
  if(!v.length)f.append(el("p","vacio",S.otro===TODOS?_("Saluda a quien esté cerca."):_("Escribe el primer mensaje.")));h.replaceChildren(f);if(abajo)h.scrollTop=h.scrollHeight}
 /* Una posición viaja como texto: un localizador de 8 o 10 caracteres. En la página se ve como un enlace al mapa */
 const RE_POS=/(?:📍\s*)?\b([A-R]{2}\d\d[A-X]{2}\d\d(?:[A-X]{2})?)\b/,posDe=t=>RE_POS.exec(t)?.[1];
-function ponTexto(b,m){const x=RE_POS.exec(m.texto);if(!x)return b.append(m.texto);const p=el("button","pos");p.type="button";p.innerHTML='<svg><use href="#i-chincheta"/></svg>';p.append(x[1]);b.append(m.texto.slice(0,x.index),p,m.texto.slice(x.index+x[0].length))}
+function ponTexto(b,m){const o=Ordenes.lee(m);if(o)return b.append(el("span",o.vale?"orden":"orden mal",o.texto));const x=RE_POS.exec(m.texto);if(!x)return b.append(m.texto);const p=el("button","pos");p.type="button";p.innerHTML='<svg><use href="#i-chincheta"/></svg>';p.append(x[1]);b.append(m.texto.slice(0,x.index),p,m.texto.slice(x.index+x[0].length))}
 const verPos=m=>mapa({punto:{i:m.autor,zona:posDe(m.texto),hora:m.hora}});
 function leido(){let n=0;for(const m of S.ms.values())if(m.otro===S.otro&&!m.mio&&!m.leido){m.leido=true;n++}if(n){orden("leido",S.otro);pintaChats()}}
 function abre(i){cierraHoja();S.otro=i;$("chat").hidden=false;$("texto").value=S.borrador[i]||"";orden("abierta",i);pintaCab();pintaHilo(true);leido();mide()}
@@ -55,7 +55,7 @@ function enMapa(){const v=[...S.ct.values()].filter(c=>c.i!==S.cfg.nombre).map(c
 async function mapa(x){cierraHoja();punto=x?.punto||null;const p=punto&&Mapa.centro(punto.zona);if(punto)x={ver:punto.i};await Mapa.abre({...enMapa(),abre:i=>{if(S.otro!==i)abre(i)},pon:ponZona,...x});if(p)Mapa._va(p[0],p[1],14);console.log("mapa listo, lugares: "+Mapa.listo())}
 function atras(){if(Mapa.abierto()){Mapa.cierra();return true}if($("hoja").open){cierraHoja();return true}if(Guia.abierta()){Guia.atras();return true}if(S.otro){cierraChat();return true}if(!$("filtro").hidden){$("filtro").value="";$("filtro").hidden=true;pintaChats();return true}if(S.pag!=="chats"){pagina("chats");return true}return false}
 function comparte(t){S.borrador[TODOS]=t;pagina("chats");eligeDestino(t)}
-function vuelve(){Guia.vuelve();if(S.otro)leido()}
+function vuelve(){Mandos.pinta();Guia.vuelve();if(S.otro)leido()}
 /* lo que cabe: 170 bytes menos el nombre, el destino y el sitio para quien lo lleve */
 const B=new TextEncoder(),bytes=s=>B.encode(s).length,sitio=i=>170-bytes(i===TODOS?`${S.cfg.nombre}» `:`${grupo(i)?"":"123456789>"}${i}: ${S.cfg.nombre}»  #00`);
 function mide(){const t=$("texto"),v=t.value.trim(),q=sitio(S.otro)-bytes(v),a=$("aire");t.style.height="auto";t.style.height=Math.min(132,t.scrollHeight)+"px";a.className=q<0?"mal":"";a.textContent=q<0?_("Sobran {n} caracteres",{n:-q}):q<40?_("Quedan {n}",{n:q}):"";$("enviar").disabled=!v||q<0}
@@ -68,6 +68,7 @@ function pide(t,valor,f,boton,ayuda){const i=el("input"),b=el("button","fuerte",
 function eligeDestino(texto){const v=[...S.ct.values()].filter(c=>c.i!==S.cfg.nombre&&(c.directa||c.via)).slice(0,8),va=i=>{if(texto)S.borrador[i]=texto;abre(i)},i=pide(texto?_("¿A quién?"):_("Mensaje nuevo"),"",x=>{x=x.toUpperCase();if(!/^(@[A-Z0-9][A-Z0-9/]{1,7}|[A-Z0-9/]{3,9})$/.test(x)||x===S.cfg.nombre){tostada(_("Nombre de estación o de grupo no válido"));return false}setTimeout(()=>va(x))},_("Escribir"));i.placeholder="30XYZ123, @MADRID";i.className="may";i.maxLength=9;$("hoja").append(op(_("Todos"),()=>va(TODOS)),...v.map(c=>op(c.i+(c.nota?" · "+c.nota:""),()=>va(c.i))))}
 function ficha(i){const c=S.ct.get(i),d=el("dl"),p=(a,b)=>b&&d.append(el("dt","",a),el("dd","",b));if(c){p(_("Conexión"),como(c)+(c.saltos?` (${_(c.saltos===1?"1 intermediario":"{n} intermediarios",{n:c.saltos})})`:""));p(_("Señal"),c.oido?db(c.snr)+" dB":"");p(_("Zona"),c.zona&&c.zona+(km(c.zona)?", "+km(c.zona):""));p(_("Usa"),c.oido?c.repetidor?_("RadioChat, como repetidor"):c.radiochat?"RadioChat":"Rattlegram":"");p(_("Nota"),c.nota)}
  hoja(nombre(i),d,...(difusion(i)?[]:[["INFO?",_("Preguntar por su texto de información")],["SNR?",_("Preguntar con qué señal me oye")],["HEARING?",_("Preguntar a quién oye")]].map(([q,t])=>op(t,()=>{if(orden("manda",i,q)&&S.otro!==i)abre(i)}))),
+  ...(Mandos.puede(i)?[op(_("Mando a distancia"),()=>setTimeout(()=>Mandos.una(i)))]:[]),
   ...(Mapa.casilla(c?.zona||"")?[op(_("Ver en el mapa"),()=>mapa({ver:i}))]:[]),
   ...(difusion(i)?[]:[op(_("Poner una nota"),()=>setTimeout(()=>pide(_("Nota de {e}",{e:i}),c?.nota||"",x=>orden("nota",i,x),_("Guardar"),_("Solo la ves tú. No se transmite.")).maxLength=60))]),
   op(_("Borrar la conversación"),()=>confirma(_("¿Borrar los mensajes con {e}?",{e:nombre(i)}),_("Borrar"),()=>{orden("vacia",i);if(S.otro)cierraChat()}),"mal"),...(c?[op(_("Quitar de la agenda"),()=>{orden("olvida",i);if(S.otro)cierraChat()},"mal")]:[]))}
@@ -95,9 +96,9 @@ function pintaCfg(){for(const e of document.querySelectorAll("[data-k]"))if((e.t
 function empieza(){if(S.cfg.nombre||$("hoja").open)return;const i=pide(_("¿Cómo se llama tu estación?"),"",x=>{if(!orden("ajusta","nombre",x))return false;orden("enciende");Guia.abre()},_("Empezar"),_("De 3 a 9 letras y cifras, por ejemplo 30XYZ123. Es lo que ven los demás. Después se pedirá permiso para el micrófono: es por donde entra el walkie."));i.placeholder="30XYZ123";i.className="may";i.maxLength=9;$("hoja").oncancel=e=>{if(!S.cfg.nombre)e.preventDefault()}}
 
 function llega(d){switch(d.t){
- case"todo":S.cfg=d.cfg;S.ms=new Map(d.mensajes.map(m=>[m.n,m]));S.ct=new Map(d.contactos.map(c=>[c.i,c]));pintaCfg();pintaChats();if(S.pag==="gente")pintaGente();if(S.otro){pintaCab();pintaHilo()}empieza();break;
- case"cfg":S.cfg=d.cfg;pintaCfg();pintaChats();break;
- case"mensaje":{const nuevo=!S.ms.has(d.m.n);S.ms.set(d.m.n,d.m);if(S.otro===d.m.otro){pintaHilo(nuevo&&d.m.mio);leido()}pintaChats();Guia.cambio();break}
+ case"todo":S.cfg=d.cfg;S.ms=new Map(d.mensajes.map(m=>[m.n,m]));S.ct=new Map(d.contactos.map(c=>[c.i,c]));pintaCfg();pintaChats();if(S.pag==="gente")pintaGente();if(S.otro){pintaCab();pintaHilo()}Mandos.pinta();empieza();break;
+ case"cfg":S.cfg=d.cfg;pintaCfg();pintaChats();Mandos.pinta();break;
+ case"mensaje":{const nuevo=!S.ms.has(d.m.n);S.ms.set(d.m.n,d.m);if(S.otro===d.m.otro){pintaHilo(nuevo&&d.m.mio);leido()}pintaChats();Guia.cambio();Mandos.pinta();break}
  case"contactos":S.ct=new Map(d.v.map(c=>[c.i,c]));if(S.pag==="gente")pintaGente();pintaCab();pintaChats();Mapa.actualiza(enMapa());Guia.cambio();break;
  case"estado":S.estado=d;pintaRadio();break;
  case"radio":S.radio=d;pintaRadio();Guia.radio(d);break;
@@ -110,7 +111,8 @@ $("ver-mapa").onclick=()=>mapa();$("elige-mapa").onclick=()=>mapa({elige:ponZona
 $("atras").onclick=cierraChat;$("c-menu").onclick=$("c-av").onclick=()=>ficha(S.otro);$("hilo").onclick=e=>{const m=e.target.closest(".m");if(e.target.closest(".pos"))return verPos(S.ms.get(+m.dataset.n));if(m&&!getSelection().toString())menuMensaje(+m.dataset.n)};
 $("texto").oninput=mide;$("texto").onfocus=()=>setTimeout(()=>$("hilo").scrollTop=1e9,250);$("enviar").onpointerdown=e=>e.preventDefault();
 $("escribe").onsubmit=e=>{e.preventDefault();const t=$("texto").value.trim();if(t&&orden("manda",S.otro,t)){$("texto").value="";S.borrador[S.otro]="";mide();if(S.radio.encendida===false)tostada(_("Saldrá cuando enciendas la radio"))}};
-document.addEventListener("click",e=>{const b=e.target.closest("[data-o]");if(b)orden(b.dataset.o);if(e.target.closest("[data-guia]"))Guia.abre()});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-o]");if(b)orden(b.dataset.o);if(e.target.closest("[data-guia]"))Guia.abre();if(e.target.closest("[data-mando]"))Mandos.abre()});
+$("i-arranque").onchange=e=>Mandos.arranque(e.target.checked,e.target);$("i-inicio").onclick=()=>{orden("inicio",App.inicio()?0:1);setTimeout(Mandos.pinta,300)};
 document.addEventListener("change",e=>{const k=e.target.dataset?.k;if(!k)return;if(k==="seguir"&&e.target.checked){e.target.checked=false;return void orden("seguir")}if(k==="zona")dejaSeguir();const pon=()=>{if(!orden("ajusta",k,e.target.type==="checkbox"?+e.target.checked:e.target.value))setTimeout(()=>{e.target.blur();pintaCfg()})};
  if(k==="repetidor"&&e.target.checked){e.target.checked=false;confirma(_("El modo repetidor transmite solo todo lo que oye. ¿Lo activas?"),_("Activar"),()=>{e.target.checked=true;pon()})}else pon()});
 $("hoja").onclick=e=>{if(e.target===$("hoja")&&S.cfg.nombre)cierraHoja()};

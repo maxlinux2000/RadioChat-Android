@@ -31,7 +31,8 @@
   <section class="tarjeta"><h2>Red</h2>
    <label class="si"><span>Reenviar mensajes de otros<em>Los lleva a quien no se oye directamente, y los guarda hasta 72 horas.</em></span><input type="checkbox" data-k="reenvio"></label>
    <label class="si"><span>Modo repetidor<em>Repite para todos lo que oye. Es para un teléfono fijo en un sitio alto, enchufado y con su walkie. Con uno por zona basta.</em></span><input type="checkbox" data-k="repetidor"></label>
-   <p class="nota" id="r-red"></p><div class="botones"><button data-o="anuncia">Anunciarme ahora</button></div></section></main>
+   <div id="r-parado" class="aviso" hidden><span></span><button data-o="reanuda">Reanudar ahora</button></div>
+   <p class="nota" id="r-red"></p><div class="botones"><button data-o="anuncia">Anunciarme ahora</button><button data-mando>Mando a distancia</button></div></section></main>
  <main id="p-ajustes" hidden>
   <section class="tarjeta"><h2>Mi estación</h2>
    <label>Nombre<input data-k="nombre" class="may" maxlength="9" placeholder="30XYZ123" autocomplete="off" spellcheck="false"></label>
@@ -46,10 +47,12 @@
    <label>Anunciarme cada (minutos)<input type="number" inputmode="numeric" data-k="anuncio" min="0" max="240"></label><p class="nota">0 = nunca. Mínimo 5. Transmite solo, sin que toques nada.</p>
    <label class="si"><span>Contestar consultas<em>Responde a INFO?, SNR?, HEARING? y GRID?</em></span><input type="checkbox" data-k="contesta"></label></section>
   <section class="tarjeta"><h2>Teléfono</h2>
+   <label class="si"><span>Arrancar con el móvil<em>Al encenderlo se abre RadioChat y enciende la radio. El móvil no puede tener PIN ni patrón.</em></span><input type="checkbox" id="i-arranque"></label>
+   <div id="i-como"><p class="nota">Falta un paso. Dale a RadioChat el permiso «Mostrar sobre otras apps». En algunas marcas hay que permitir además el «inicio automático». Si el móvil es solo para RadioChat, lo más seguro es usarlo como pantalla de inicio.</p><div class="botones"><button data-o="encima" class="fuerte">Dar el permiso</button></div></div><div class="botones"><button id="i-inicio"></button></div>
    <label>Avisar de<select data-k="avisos"><option value="todo">Todos los mensajes</option><option value="mio">Solo los que son para mí</option><option value="no">Ninguno</option></select></label>
    <p class="nota">Los avisos vibran pero no suenan: el sonido saldría por el walkie. Activa también «No molestar» para las demás apps.</p>
    <div id="ahorro"><p class="nota">El ahorro de batería puede cortar la escucha con la pantalla apagada. Busca RadioChat en la lista y elige «No optimizar».</p><div class="botones"><button data-o="bateria">Quitar el ahorro de batería</button></div></div></section>
-  <section class="tarjeta"><h2>Acerca de</h2><p id="version"></p><p class="nota">Todo va en claro: cualquiera en la frecuencia puede leerlo. Comprueba qué permite la normativa de tu país, sobre todo para el modo repetidor.</p><p class="nota">Módem de <a href="https://github.com/aicodix/rattlegram">Rattlegram</a>, de Ahmet Inan. Licencia GPL-3.0.</p><p class="nota">Mapa: Natural Earth y GeoNames (CC BY 4.0).</p></section></main>
+  <section class="tarjeta"><h2>Acerca de</h2><p id="version"></p><p class="nota">Todo va en claro: cualquiera en la frecuencia puede leerlo. Comprueba qué permite la normativa de tu país, sobre todo para el modo repetidor.</p><p class="nota">Módem de <a href="https://github.com/aicodix/rattlegram">Rattlegram</a>, de Ahmet Inan. Licencia GPL-3.0.</p><p class="nota">Lector de QR: ZXing (Apache 2.0).</p><p class="nota">Mapa: Natural Earth y GeoNames (CC BY 4.0).</p></section></main>
  <nav id="pie" role="tablist"><button role="tab" data-p="chats"><svg><use href="#i-chats"/></svg><span>Chats</span><b id="sinleer" hidden></b></button><button role="tab" data-p="gente"><svg><use href="#i-gente"/></svg><span>Estaciones</span></button><button role="tab" data-p="radio"><svg><use href="#i-radio"/></svg><span>Radio</span></button><button role="tab" data-p="ajustes"><svg><use href="#i-ajustes"/></svg><span>Ajustes</span></button></nav>
 </div>
 <div id="chat" hidden>
@@ -58,4 +61,4 @@
  <form id="escribe"><div id="aire"></div><div class="caja"><div class="campo"><textarea id="texto" rows="1" placeholder="Mensaje" aria-label="Mensaje"></textarea><button type="button" id="pos" aria-label="Enviar mi posición"><svg><use href="#i-chincheta"/></svg></button></div><button class="redondo" id="enviar" aria-label="Enviar" disabled><svg><use href="#i-manda"/></svg></button></div></form>
 </div>
 <dialog id="hoja"></dialog><div id="tostada" role="status" hidden></div>
-<script src="textos.js"></script><script src="idioma.js"></script><script src="mapa.js"></script><script src="guia.js"></script><script src="app.js"></script></body></html>
+<script src="textos.js"></script><script src="idioma.js"></script><script src="mapa.js"></script><script src="guia.js"></script><script src="qr.js"></script><script src="ordenes.js"></script><script src="mandos.js"></script><script src="app.js"></script></body></html>

@@ -82,5 +82,38 @@ public class PruebaRed {
         ok("150 mensajes con un 10 % de ráfagas perdidas", dobles == 0 && perdidos == 0, "llegan " + (total - perdidos), "con ✓✓ " + entregados, "dobles " + dobles);
     }
 
-    public static void main(String[] a) { directo(); repetidor(); dosRepetidores(); puente(); posicion(); trajin(); System.out.println(mal == 0 ? "TODO BIEN" : "FALLAN " + mal); System.exit(mal); }
+    static boolean hay(Canal.Punto p, String trozo) { return p.llegados.stream().anyMatch(m -> m.auto && m.texto.contains(trozo)); }
+
+    /** Mando a distancia, a través de un repetidor, con intentos de engañarlo. */
+    static void mando() {
+        ok("firma igual que en el ordenador", Mando.firma("ABCDEFGH23456789", "O", "30A1", "30RPT1", "RPT OFF 8H", 1_800_000_000L).equals("MANDO RPT OFF 8H TRO8W0 6SFKHHME"), Mando.firma("ABCDEFGH23456789", "O", "30A1", "30RPT1", "RPT OFF 8H", 1_800_000_000L));
+        ok("clave", Mando.limpia("abcd-efgh 2345-6789").equals("ABCDEFGH23456789") && Mando.limpia("ABCD") == null && Mando.limpia("ABCDEFGH2345678O") == null && Mando.limpia(Mando.nueva(new Random())) != null);
+        String k = "ABCDEFGH23456789";
+        Canal c = new Canal(21); Canal.Punto r = c.nueva("30RPT1", "repetidor", "1", "mando", k), a = c.nueva("30A1"), b = c.nueva("30B1"), malo = c.nueva(null); c.unen(a, r); c.unen(b, r); c.unen(malo, r); c.unen(malo, a); c.pasa(5 * 60_000);
+        boolean no = false; try { a.e.ordena("30RPT1", "ESTADO"); } catch (Aviso e) { no = true; } ok("sin clave no se puede mandar", no);
+        a.e.llave("30RPT1", "abcd-efgh-2345-6789"); a.e.ordena("30RPT1", "ESTADO"); ok("estado", c.hasta(() -> hay(a, "MANDO OK RPT ON "), 60) > 0);
+        c.pasa(20000); a.e.ordena("30RPT1", "RPT OFF"); ok("apagar", c.hasta(() -> hay(a, "MANDO OK RPT OFF "), 60) > 0);
+        String vieja = a.dicho.stream().filter(x -> x.contains("MANDO RPT OFF")).findFirst().get();
+        c.pasa(20000); r.dicho.clear(); b.e.manda("TODOS", "nadie me repite"); c.pasa(60000); ok("apagado: no repite", veces(a, "nadie me repite") == 0 && veces(r, "nadie me repite") == 1);
+        b.e.manda("30A1", "ni me lleva"); c.pasa(90000); ok("ni se compromete a llevar", r.dicho.stream().noneMatch(x -> x.contains("✓") || x.contains("ni me lleva")), r.dicho);
+        a.e.ordena("30RPT1", "RPT ON"); ok("encender", c.hasta(() -> r.dicho.stream().anyMatch(x -> x.contains("MANDO OK RPT ON")), 60) > 0); c.pasa(120000);
+        b.e.manda("TODOS", "ahora sí"); c.pasa(30000); ok("encendido: repite", veces(a, "ahora sí") == 1);
+        // repetir por radio la orden de apagar que se oyó antes, igual y con otra referencia
+        malo.emite(vieja, "30A1"); c.pasa(20000); malo.emite(vieja.substring(0, vieja.length() - 2) + "ZZ", "30A1"); c.pasa(30000); ok("una orden usada no vale otra vez", r.e.verAnuncio().contains(" RPT"), r.dicho.get(r.dicho.size() - 1));
+        malo.emite("30RPT1: " + Mando.firma("BBBBBBBB22222222", "O", "30A1", "30RPT1", "RPT OFF", c.t / 1000 + 99) + " #AB", "30A1"); c.pasa(20000); ok("con otra clave, tampoco", r.e.verAnuncio().contains(" RPT") && !r.llegados.get(r.llegados.size() - 1).auto);
+        malo.emite("30RPT1: " + Mando.firma(k, "O", "30A1", "30OTRO1", "RPT OFF", c.t / 1000 + 99) + " #AC", "30A1"); c.pasa(20000); ok("ni la que era para otra estación", r.e.verAnuncio().contains(" RPT"));
+        int n = r.dicho.size(); malo.emite("30RPT1: " + Mando.firma(k, "O", "30A1", "30RPT1", "RPT OFF", c.t / 1000 + 99) + " #AD", "30B1"); c.pasa(20000); ok("ni con el nombre de otro", r.e.verAnuncio().contains(" RPT"));
+        malo.emite("30A1: " + Mando.firma(k, "O", "30RPT1", "30A1", "OK RPT OFF", c.t / 1000) + " #AE", "30RPT1"); c.pasa(9000); ok("una respuesta falsa se nota", !a.llegados.get(a.llegados.size() - 1).auto, a.llegados.get(a.llegados.size() - 1).texto);
+        c.pasa(120000); a.e.ordena("30RPT1", "RPT OFF 2H"); ok("apagar 2 horas", c.hasta(() -> hay(a, "RPT OFF 2H "), 60) > 0); c.pasa(100 * 60_000); ok("a los 100 minutos sigue apagado", !r.e.verAnuncio().contains(" RPT")); a.e.ordena("30RPT1", "ESTADO"); c.hasta(() -> hay(a, "RPT OFF 1H"), 60); c.pasa(25 * 60_000); ok("y vuelve solo", r.e.verAnuncio().contains(" RPT") && r.dicho.stream().skip(n).anyMatch(x -> x.contains(" RPT ")));
+        // dos mandos, uno con la hora adelantada
+        b.e.llave("30RPT1", k); b.e.ordena("30RPT1", "ESTADO"); c.pasa(30000);
+        malo.emite("30RPT1: " + Mando.firma(k, "O", "30Z1", "30RPT1", "ESTADO", c.t / 1000 + 500_000) + " #AF", "30Z1"); c.pasa(20000); a.e.ordena("30RPT1", "RPT OFF"); ok("si va por detrás, se lo dice", c.hasta(() -> hay(a, "NO VIEJA"), 60) > 0); c.pasa(20000); a.e.ordena("30RPT1", "RPT OFF 9H"); ok("y la siguiente ya vale", c.hasta(() -> hay(a, "OK RPT OFF 9H"), 60) > 0);
+        c.pasa(20000); a.e.ordena("30RPT1", "BRG ON"); ok("lo que no sabe hacer, lo dice", c.hasta(() -> hay(a, "NO ORDEN"), 60) > 0);
+        c.separa(a, r); c.pasa(20000); a.e.ordena("30RPT1", "RPT ON"); c.pasa(20 * 60_000); c.unen(a, r); c.pasa(20 * 60_000); ok("una orden atrasada no se manda", !r.e.verAnuncio().contains(" RPT") && a.e.verMensajes().stream().filter(m -> m.texto.contains("MANDO RPT ON")).reduce((x, y) -> y).get().estado.equals("fallo"));
+        // a través de otro repetidor
+        Canal d = new Canal(22); Canal.Punto r1 = d.nueva("30R1", "repetidor", "1"), r2 = d.nueva("30R2", "repetidor", "1", "mando", k), p = d.nueva("30P1"); d.unen(p, r1); d.unen(r1, r2); d.pasa(15 * 60_000); p.e.llave("30R2", k); p.e.ordena("30R2", "RPT OFF 12H"); ok("a dos saltos", d.hasta(() -> hay(p, "OK RPT OFF 12H"), 120) > 0);
+        ok("la clave ajena no sale hacia la pantalla", p.e.todo().contains("\"llaves\":\"30R2\"") && !p.e.todo().contains(k));
+    }
+
+    public static void main(String[] a) { directo(); mando(); repetidor(); dosRepetidores(); puente(); posicion(); trajin(); System.out.println(mal == 0 ? "TODO BIEN" : "FALLAN " + mal); System.exit(mal); }
 }

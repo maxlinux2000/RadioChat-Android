@@ -22,7 +22,7 @@ public class Simulador {
         Canal.Punto yo = c.new Punto(); c.puntos.add(yo);
         Memoria m = a.length > 1 ? new Memoria("nombre", a[1], "zona", "IN80DK", "grupos", "@MADRID") : new Memoria();
         yo.e = new Estacion(m, yo, new Estacion.Oyente() { public void cambio(String j) { suelta(j); } public void llega(Mensaje x) { } }, new Random());
-        Canal.Punto r = c.nueva("30CERRO1", "repetidor", "1", "zona", "IN80CS", "info", "Repetidor del cerro, 1200 m"), luz = c.nueva("30LUZ7", "zona", "IN80DJ", "info", "Walkie en la terraza"), rio = c.nueva("30RIO3", "zona", "IN80BM", "info", "En el valle"), app = c.nueva(null);
+        Canal.Punto r = c.nueva("30CERRO1", "repetidor", "1", "mando", "ABCDEFGH23456789", "zona", "IN80CS", "info", "Repetidor del cerro, 1200 m"), luz = c.nueva("30LUZ7", "zona", "IN80DJ", "info", "Walkie en la terraza"), rio = c.nueva("30RIO3", "zona", "IN80BM", "info", "En el valle"), app = c.nueva(null);
         c.unen(yo, r); c.unen(yo, luz); c.unen(luz, r); c.unen(rio, r); c.unen(yo, app);
         new Thread(() -> {
             Random z = new Random(); int k = 0; long prox = c.t + 60000;
@@ -39,7 +39,7 @@ public class Simulador {
                 try { Thread.sleep(20); } catch (InterruptedException e) { return; }
             }
         }).start();
-        String shim = "<script>window.App={orden(o,a,b){const x=new XMLHttpRequest();x.open('POST','/orden?'+new URLSearchParams({o,a,b}),false);x.send();return x.responseText},idioma:()=>new URLSearchParams(location.search).get('idioma')||navigator.language.slice(0,2),version:()=>'PC',ahorro:()=>true};"
+        String shim = "<script>window.App={orden(o,a,b){const x=new XMLHttpRequest();x.open('POST','/pide?'+new URLSearchParams({o,a,b}),false);x.send();return x.responseText},idioma:()=>new URLSearchParams(location.search).get('idioma')||navigator.language.slice(0,2),version:()=>'PC',ahorro:()=>true,clave:o=>{const x=new XMLHttpRequest();x.open('GET','/clave?'+o,false);x.send();return x.responseText},encima:()=>false,inicio:()=>false};"
                 + "addEventListener('load',async()=>{let n=-1;for(;;){try{const d=await(await fetch('/cambios?n='+n)).json();n=d.n;d.v.forEach(llega)}catch{await new Promise(r=>setTimeout(r,1000))}}})</script>";
         HttpServer s = HttpServer.create(new InetSocketAddress("127.0.0.1", puerto), 0);
         s.setExecutor(Executors.newCachedThreadPool());
@@ -57,7 +57,8 @@ public class Simulador {
                 manda(h, o.toByteArray(), "application/octet-stream");
             }
         });
-        s.createContext("/orden", h -> {
+        s.createContext("/clave", h -> manda(h, yo.e.clave(h.getRequestURI().getQuery()).getBytes(StandardCharsets.UTF_8), "text/plain"));
+        s.createContext("/pide", h -> {
             Map<String, String> q = new HashMap<>();
             for (String x : h.getRequestURI().getRawQuery().split("&")) { String[] v = x.split("=", 2); q.put(v[0], URLDecoder.decode(v[1], "UTF-8")); }
             String res = "", A = q.get("a"), B = q.get("b");
@@ -73,6 +74,10 @@ public class Simulador {
                         case "nota": yo.e.anota(A, B); break;
                         case "olvida": yo.e.olvida(A); break;
                         case "ajusta": yo.e.ajusta(A, B); break;
+                        case "ordena": yo.e.ordena(A, B); break;
+                        case "llave": yo.e.llave(A, B); break;
+                        case "mando": yo.e.mando(A.equals("1")); break;
+                        case "reanuda": yo.e.reanuda(); break;
                         case "anuncia": yo.e.anunciate(); break;
                         case "calla": yo.e.calla(); break;
                         case "pausa": yo.e.pausa(A.equals("1")); break;

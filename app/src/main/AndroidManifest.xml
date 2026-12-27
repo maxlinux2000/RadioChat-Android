@@ -10,6 +10,13 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Solo para leer el QR del mando a distancia -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Solo para arrancar con el móvil, si se activa -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
     <uses-feature android:name="android.hardware.microphone" />
     <uses-feature android:name="android.hardware.location" android:required="false" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
@@ -36,7 +43,28 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
             </intent-filter>
+            <!-- El QR leído con la cámara del propio móvil, si sabe abrir enlaces de apps -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="radiochat" android:host="mando" />
+            </intent-filter>
         </activity>
+        <activity android:name=".Escaner" android:exported="false" android:theme="@android:style/Theme.Material.NoActionBar" />
+        <!-- Pantalla de inicio, para un móvil dedicado. Apagada hasta que se pide en Ajustes -->
+        <activity-alias android:name="org.radiochat.android.Inicio" android:enabled="false" android:exported="true" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity-alias>
+        <receiver android:name=".Arranque" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
         <service android:name=".ServicioRadio" android:exported="false" android:foregroundServiceType="microphone|location" />
         <receiver android:name=".Contestador" android:exported="false" />
     </application>

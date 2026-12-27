@@ -43,11 +43,15 @@ To try it without handhelds, two phones side by side are enough, using the speak
 | It stops receiving with the screen off | Settings → Turn off battery saving |
 
 ## A repeater
-An old phone, plugged in, with its handheld on high ground. Turn it on in **Radio → Repeater mode**. It repeats once what it hears for everyone and for groups, carries addressed messages and keeps those for absent stations for up to 72 hours. One per area is enough. After a phone restart the app must be opened once, because Android does not let it use the microphone otherwise. For places that are hard to reach, a small computer with RadioChat for Linux is better: it has the same mode.
+An old phone, plugged in, with its handheld on high ground. Turn it on in **Radio → Repeater mode**. It repeats once what it hears for everyone and for groups, carries addressed messages and keeps those for absent stations for up to 72 hours. One per area is enough.
+
+To **start by itself** when the phone is switched on: *Settings → Start with the phone*. The phone can't have a PIN or pattern, and the app needs the “Display over other apps” permission or to be the home screen, which is the most reliable choice for a dedicated phone. Test it with a restart before leaving it on the hill: each brand adds its own obstacles. If the battery runs flat, hardly any phone switches itself on when power returns.
+
+**Remote control** (*Radio → Remote control*): turn the repeater off and on by radio, and ask for its status and battery level. RadioChat for computers creates the key and shows a QR code; scan it with the repeater phone and with the one you'll use as the remote. Commands are sent in the clear, with a code that works only once.
 
 ## Building
 `bash empaqueta/compila.sh`, with JDK 17 or later and the Android SDK. On GitHub, `.github/workflows/apk.yml` does it and tests it in an emulator. For each version to install over the previous one you need your own signing key: `bash empaqueta/crea_firma.sh`. The protocol is described in [PROTOCOLO.md](PROTOCOLO.md) (in Spanish).
 
 ## Status and licence
-Experimental, tested in simulation. [GPL-3.0](LICENSE). The modem is from [Rattlegram](https://github.com/aicodix/rattlegram), by Ahmet Inan, under its own licence in `app/src/main/cpp/rattlegram/LICENSE`.
+Experimental, tested in simulation. [GPL-3.0](LICENSE). The modem is from [Rattlegram](https://github.com/aicodix/rattlegram), by Ahmet Inan, under its own licence in `app/src/main/cpp/rattlegram/LICENSE`. QR: [ZXing](https://github.com/zxing/zxing) (Apache 2.0, `app/src/main/java/com/google/zxing/LICENSE`).
 Map: Natural Earth and [GeoNames](https://www.geonames.org) (CC BY 4.0).

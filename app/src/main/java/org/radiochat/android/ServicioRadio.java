@@ -36,6 +36,7 @@ public final class ServicioRadio extends Service {
             despierto.acquire();
         }
         RadioChat.app().audio.enciende();
+        Avisos.quitaToca(this);
         RadioChat.app().posicion.sigue(RadioChat.app().posicion.toca());
         return START_NOT_STICKY;
     }

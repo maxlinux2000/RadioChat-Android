@@ -23,7 +23,7 @@ identifican el mensaje, y con eso se descartan las copias.
 un intermediario más. Como mucho, 3 intermediarios. Vale una hora. Al oír una estación nueva se adelanta el siguiente anuncio.
 
 **Ruta.** Directa si se oye al destinatario; si no, la vecina que llegue con menos intermediarios y, a igualdad, la que mejor se oye;
-si nadie lo conoce, un repetidor. Nunca de vuelta por donde vino. Si una vecina no confirma tras 4 intentos, cada vez más espaciados,, se prueba con otra.
+si nadie lo conoce, un repetidor. Nunca de vuelta por donde vino. Si una vecina no confirma tras 4 intentos, cada vez más espaciados, se prueba con otra.
 
 **Encargo.** Quien recibe `YO>DEST:` contesta ✓ solo si sabe llegar a DEST (o si es repetidor), y guarda el mensaje hasta 72 horas.
 Cuando el siguiente le confirma, si era el destinatario, avisa hacia atrás con ✓✓. Si le repiten uno que ya llevó, contesta otra vez. El autor lo aprovecha: si a
@@ -44,3 +44,27 @@ el intermediario y el autor: `VIA9CIFRA>DESTINO: AUTOR9CIF» texto #K7` tiene qu
 
 **Posición.** Un localizador de 8 o 10 caracteres dentro de cualquier mensaje: `📍 IN80DK50NA`. Si el error pasa de 50 m, detrás va `±80 m`.
 Por JS8Call llega sin el dibujo, y se reconoce igual.
+
+**Mando a distancia.** Órdenes en claro para un repetidor propio, firmadas con una clave de 16 letras y cifras que comparten las dos
+estaciones y que nunca se transmite. Son mensajes dirigidos normales: se confirman y pasan por otros repetidores.
+
+| Texto | Significado |
+|---|---|
+| `MANDO RPT ON 4TQ1Z8 7KQWM9XA` | Repetir y llevar mensajes de otros |
+| `MANDO RPT OFF …`, `MANDO RPT OFF 8H …` | Dejar de hacerlo, hasta nueva orden o durante 1 a 99 horas |
+| `MANDO BRG ON …`, `MANDO BRG OFF …` | Abrir o cerrar el puente entre dos radios |
+| `MANDO ESTADO …` | Preguntar cómo está |
+| `MANDO OK RPT OFF 8H BRG ON BAT 82+ …` | Contestación: cómo ha quedado. `BRG` y `BAT` solo si los hay; `+`, enchufado |
+| `MANDO NO VIEJA 4TQ1ZB …` | No se ha hecho: ya se cumplió una con número mayor, que es ese |
+| `MANDO NO ORDEN …` | No se ha hecho: no sabe hacerlo |
+
+- Al final van siempre el **número** y el **código**. El número, en base 36 con 6 cifras como mínimo, es la hora de quien manda en segundos
+  desde 1970, o el último que usó más uno si es mayor. La contestación lleva el de la orden.
+- El código son los primeros 40 bits de HMAC-SHA256, con la clave, de `TIPO|QUIÉN ESCRIBE|A QUIÉN|TEXTO|NÚMERO`, escritos de 5 en 5 bits con
+  `ABCDEFGHJKLMNPQRSTUVWXYZ23456789`. TIPO es `O` en las órdenes y `R` en las contestaciones. Ejemplo, con la clave `ABCDEFGH23456789`:
+  `O|30A1|30RPT1|RPT OFF 8H|TRO8W0` da `6SFKHHME`.
+- Quien obedece guarda el último número cumplido y solo acepta uno mayor: una orden oída por radio no se puede volver a usar. Con un código
+  que no vale, no contesta. Quien manda solo da por buena la contestación a su última orden.
+- Una orden que no llega en 10 minutos se tira, también en los repetidores por los que pasa.
+- Lo que no evita: que alguien tape una orden mientras la graba y la emita más tarde, si no se ha mandado otra después.
+- **QR:** `radiochat://mando/ESTACIÓN/CLAVE`. Para la propia ESTACIÓN es la clave que obedece; para las demás, la que usan para mandarle.

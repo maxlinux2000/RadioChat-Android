@@ -3,7 +3,7 @@ import json, pathlib, re, sys
 R = pathlib.Path(__file__).resolve().parent.parent; W = R / "app/src/main/assets/web"; J = R / "app/src/main/java"
 T = json.loads((W / "textos.js").read_text("utf8").removeprefix("const TEXTOS=").rstrip(";\n")) if (W / "textos.js").exists() else {}
 html = (W / "index.html").read_text("utf8"); cuerpo = re.sub(r"<(script|style|svg).*?</\1>", "", html[html.index("<body>"):], flags=re.S); js = (W / "app.js").read_text("utf8"); mapa = (W / "mapa.js").read_text("utf8")
-plantilla = mapa[mapa.index("caja.innerHTML=`"):mapa.index("`;Idioma.html")]; js += (W / "guia.js").read_text("utf8") + mapa; cuerpo += plantilla[len("caja.innerHTML=`"):]
+plantilla = mapa[mapa.index("caja.innerHTML=`"):mapa.index("`;Idioma.html")]; js += "".join((W / f).read_text("utf8") for f in ("guia.js", "mandos.js", "ordenes.js")) + mapa; cuerpo += plantilla[len("caja.innerHTML=`"):]
 usa = {x.strip() for x in re.findall(r">([^<>]+)<", cuerpo) if re.search(r"[a-zA-Z]{3}", x)} | set(re.findall(r'(?:placeholder|aria-label)="([^"]+)"', cuerpo))
 usa |= {x for x in re.findall(r'_\("([^"]+)"', js)} | {"1 intermediario", "{n} intermediarios"}
 for f in J.rglob("*.java"): t = f.read_text("utf8"); usa |= set(re.findall(r'new Aviso\("([^"]+)"', t)) | set(re.findall(r'error = (?:r == null \? )?"([^"]+)"', t))

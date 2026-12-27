@@ -27,10 +27,11 @@ public class PorAudio {
         Estacion e = new Estacion(new Memoria(kv), aire, new Estacion.Oyente() {
             public void cambio(String j) { synchronized (System.out) { System.out.println(j); System.out.flush(); } }
             public void llega(Mensaje m) { }
+            public String bateria() { return "82+"; }
         }, new Random());
         Thread t = new Thread(() -> {
             try (BufferedReader r = new BufferedReader(new InputStreamReader(System.in, "UTF-8"))) {
-                for (String l; (l = r.readLine()) != null; ) { String[] v = l.split("\t"); if (v[0].equals("manda")) e.manda(v[1], v[2]); else e.anunciate(); }
+                for (String l; (l = r.readLine()) != null; ) { String[] v = l.split("\t"); if (v[0].equals("manda")) e.manda(v[1], v[2]); else if (v[0].equals("ordena")) e.ordena(v[1], v[2]); else if (v[0].equals("llave")) e.llave(v[1], v[2]); else e.anunciate(); }
             } catch (IOException x) { x.printStackTrace(); }
             System.exit(0);
         });

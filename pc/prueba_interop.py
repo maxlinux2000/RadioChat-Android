@@ -4,7 +4,7 @@ import numpy as np
 AQUI = pathlib.Path(__file__).resolve().parent.parent; sys.path.insert(0, sys.argv[1])
 from nucleo.audio import CanalSimulado, Diezmador
 from nucleo.estacion import Estacion, valida_config
-MAL = []
+MAL, K = [], "ABCDEFGH23456789"
 def ok(que, bien, *x):
     print("OK  " if bien else "MAL ", que, *x, flush=True); MAL.append(que) if not bien else None
 async def hasta(f, s):
@@ -43,7 +43,7 @@ async def main():
     async def pc(punto, n, **k):
         e = Estacion(tempfile.mkdtemp(), lambda d: None, punto); e.cfg = valida_config(dict(indicativo=n, red="rattlegram", anuncio_min=0, localizador="IN80DK", simulado=1, previo_ms=600, info="Soy el PC", modos={"rattlegram": k})); await e.arranca(); return e
     for quien, rep in (("ordenador", "pc"), ("Android", "an")):
-        c = CanalSimulado(20, vox=1.2); r = await pc(c.punto(), "30RPT1", repetidor=1) if rep == "pc" else await Android().nace(c.punto(), "30RPT1", repetidor=1)
+        c = CanalSimulado(20, vox=1.2); r = await pc(c.punto(), "30RPT1", repetidor=1) if rep == "pc" else await Android().nace(c.punto(), "30RPT1", repetidor=1, mando=K)
         a = await Android().nace(c.punto(), "30AND1", info="Soy el móvil"); p = await pc(c.punto(), "30PC1")
         c.enlaces[1][2] = c.enlaces[2][1] = None              # el móvil y el ordenador solo oyen al repetidor
         an = (lambda x: x.di("anuncia") if isinstance(x, Android) else x.anunciate()); await asyncio.sleep(1)
@@ -54,6 +54,13 @@ async def main():
         a.di("manda", "TODOS", "hola a todos"); ok("para todos, repetido", await hasta(lambda: msj(p, "otro='TODOS' and autor='30AND1'"), 25))
         await asyncio.sleep(5); p.manda("TODOS", "y yo también"); ok("y al revés", await hasta(lambda: a.msj(otro="TODOS", autor="30PC1"), 25))
         await asyncio.sleep(5); a.di("manda", "30PC1", "INFO?"); ok("INFO?", await hasta(lambda: a.msj(texto="INFO: Soy el PC"), 60))
+        await asyncio.sleep(5)
+        if rep == "pc":
+            r.mando._pon(mando=K); a.di("llave", "30RPT1", K); a.di("ordena", "30RPT1", "RPT OFF 8H"); ok("mando: el móvil apaga el del ordenador", await hasta(lambda: [m for m in a.m.values() if m["auto"] and not m["mio"] and "OK RPT OFF 8H" in m["texto"]], 60) and r.mando.parado)
+            a.di("ordena", "30RPT1", "RPT ON"); ok("y lo enciende", await hasta(lambda: [m for m in a.m.values() if m["auto"] and not m["mio"] and "OK RPT ON" in m["texto"]], 60) and r.mando.repite())
+        else:
+            p.mando.llave("30RPT1", K); p.mando.ordena("30RPT1", "RPT OFF"); ok("mando: el ordenador apaga el móvil", await hasta(lambda: msj(p, "mio=0 and auto=1 and texto like 'MANDO OK RPT OFF BAT 82+ %'"), 60), [m["texto"] for m in msj(p, "texto like 'MANDO%'")])
+            await asyncio.sleep(5); p.mando.ordena("30RPT1", "RPT ON"); ok("y lo enciende", await hasta(lambda: msj(p, "mio=0 and auto=1 and texto like 'MANDO OK RPT ON BAT%'"), 60))
         for x in (a, r, p): x.p.kill() if isinstance(x, Android) else await x.para()
         c.cierra()
 asyncio.run(main()); print("FALLAN: " + ", ".join(MAL) if MAL else "TODO BIEN"); os._exit(bool(MAL))

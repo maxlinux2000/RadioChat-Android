@@ -5,6 +5,7 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Insets;
@@ -42,7 +43,7 @@ import org.radiochat.android.nucleo.Grid;
 /** La pantalla: una página propia (assets/web) que habla con la estación. No carga nada de Internet: la app ni siquiera tiene permiso. */
 public final class MainActivity extends Activity implements RadioChat.Pantalla {
     private static final String PAGINA = "file:///android_asset/web/index.html";
-    private static final int MICRO = 1, LUGAR = 2, SEGUIR = 3, EXACTA = 4;
+    private static final int MICRO = 1, LUGAR = 2, SEGUIR = 3, EXACTA = 4, QR = 5;
     private RadioChat app;
     private WebView web;
     private boolean lista, visible;
@@ -114,6 +115,7 @@ public final class MainActivity extends Activity implements RadioChat.Pantalla {
         setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);      // los botones del móvil cambian el volumen con que se transmite
         web.loadUrl(PAGINA);
         web.requestFocus();
+        encima(app.estacion.valor("arranque").equals("1") && !app.audio.encendida());
         mira(getIntent());
         new Thread(() -> Log.i("RadioChat", AudioRadio.comprueba() ? "módem correcto" : "EL MÓDEM NO FUNCIONA")).start();
     }
@@ -123,11 +125,40 @@ public final class MainActivity extends Activity implements RadioChat.Pantalla {
 
     private void mira(Intent i) {
         String o = i.getStringExtra(Avisos.OTRO), t = Intent.ACTION_SEND.equals(i.getAction()) ? i.getStringExtra(Intent.EXTRA_TEXT) : null;
-        if (t != null) porAbrir = "comparte(" + JSONObject.quote(t) + ")";
+        Uri u = i.getData();
+        if (u != null && "radiochat".equals(u.getScheme())) { clave(u); i.setData(null); }
+        else if (t != null) porAbrir = "comparte(" + JSONObject.quote(t) + ")";
         else if ("mapa".equals(i.getStringExtra("ver"))) porAbrir = "mapa()";
         else if ("guia".equals(i.getStringExtra("ver"))) porAbrir = "Guia.abre()";
         else if (o != null && !o.isEmpty()) porAbrir = "abre(" + JSONObject.quote(o) + ")";
         abrePendiente();
+    }
+
+    /** Se acaba de encender el móvil: hay que verse aunque esté puesto el bloqueo de deslizar, o la radio no podría arrancar. */
+    private void encima(boolean si) { if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(si); setTurnScreenOn(si); } }
+
+    /** radiochat://mando/ESTACIÓN/CLAVE, de un QR. La página pregunta antes de guardarla: un enlace también puede venir de una web. */
+    private void clave(Uri u) {
+        List<String> p = u.getPathSegments();
+        if (!"mando".equals(u.getHost()) || p.size() < 2) { cambio(new Aviso("Ese código no es de RadioChat").json()); return; }
+        // el nombre puede llevar una barra (EA4ABC/P): la clave es siempre lo último
+        porAbrir = "Mandos.recibe(" + JSONObject.quote(String.join("/", p.subList(0, p.size() - 1))) + "," + JSONObject.quote(p.get(p.size() - 1)) + ")";
+    }
+
+    @Override
+    protected void onActivityResult(int que, int como, Intent i) {
+        if (que != QR) return;
+        if (como == RESULT_OK && i != null && i.getData() != null) { clave(i.getData()); abrePendiente(); }
+        else if (como == RESULT_FIRST_USER) cambio(new Aviso("Sin permiso para la cámara no se puede escanear. Puedes escribir la clave").json());
+    }
+
+    private ComponentName alias() { return new ComponentName(this, "org.radiochat.android.Inicio"); }
+    private boolean esInicio() { return getPackageManager().getComponentEnabledSetting(alias()) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED; }
+
+    /** Pantalla de inicio: Android la abre él mismo al encender el móvil. */
+    private void inicio(boolean si) {
+        getPackageManager().setComponentEnabledSetting(alias(), si ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED : PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, PackageManager.DONT_KILL_APP);
+        if (si) startActivity(new Intent(Settings.ACTION_HOME_SETTINGS));
     }
 
     private void abrePendiente() {
@@ -146,12 +177,13 @@ public final class MainActivity extends Activity implements RadioChat.Pantalla {
     @Override
     protected void onResume() {                     // aquí, y no antes: Android exige que la pantalla ya esté a la vista
         super.onResume();
-        if (!app.audio.encendida() && !app.estacion.yo().isEmpty() && puedeOir() && getPreferences(MODE_PRIVATE).getBoolean("encendida", true)) ServicioRadio.enciende(this);
+        if (!app.audio.encendida() && !app.estacion.yo().isEmpty() && puedeOir() && app.quiereRadio()) ServicioRadio.enciende(this);
     }
 
     @Override
     protected void onStop() {
         visible = false;
+        encima(false);
         app.principal.removeCallbacks(nivel);
         app.posicion.deja();
         app.estacion.pausa(false);                  // que nadie se quede en pausa por salir a medias del asistente
@@ -187,7 +219,7 @@ public final class MainActivity extends Activity implements RadioChat.Pantalla {
     private boolean puedeOir() { return tiene(Manifest.permission.RECORD_AUDIO); }
 
     private void enciende() {
-        getPreferences(MODE_PRIVATE).edit().putBoolean("encendida", true).apply();
+        app.quiereRadio(true);
         List<String> v = new ArrayList<>();
         if (!puedeOir()) v.add(Manifest.permission.RECORD_AUDIO);
         if (Build.VERSION.SDK_INT >= 33 && !tiene(Manifest.permission.POST_NOTIFICATIONS)) v.add(Manifest.permission.POST_NOTIFICATIONS);
@@ -282,11 +314,18 @@ public final class MainActivity extends Activity implements RadioChat.Pantalla {
                         if (a.equals("entrada") || a.equals("salida")) app.audio.reabre();
                         if (a.equals("repetidor") || a.equals("seguir")) runOnUiThread(MainActivity.this::renueva);
                         break;
+                    case "ordena": e.ordena(a, b); break;
+                    case "llave": e.llave(a, b); break;
+                    case "mando": e.mando(a.equals("1")); break;
+                    case "reanuda": e.reanuda(); break;
+                    case "escanea": runOnUiThread(() -> startActivityForResult(new Intent(MainActivity.this, Escaner.class), QR)); break;
+                    case "encima": startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName()))); break;
+                    case "inicio": runOnUiThread(() -> MainActivity.this.inicio(a.equals("1"))); break;
                     case "anuncia": radio(); e.anunciate(); break;
                     case "prueba": radio(); app.audio.prueba(); break;
                     case "calla": e.calla(); app.audio.calla(); break;
                     case "enciende": runOnUiThread(MainActivity.this::enciende); break;
-                    case "apaga": getPreferences(MODE_PRIVATE).edit().putBoolean("encendida", false).apply(); ServicioRadio.apaga(app); break;
+                    case "apaga": app.quiereRadio(false); ServicioRadio.apaga(app); break;
                     case "volumen": app.audio.volumen(Integer.parseInt(a.isEmpty() ? vol(e) : a)); break;
                     case "tono": radio(); app.audio.tono(Integer.parseInt(a) / 100.0, Math.min(5000, Integer.parseInt(b))); break;
                     case "pausa": e.pausa(a.equals("1")); break;
@@ -316,6 +355,9 @@ public final class MainActivity extends Activity implements RadioChat.Pantalla {
         private void radio() { if (!app.audio.encendida()) throw new Aviso("La radio está apagada"); }
 
         @JavascriptInterface public String idioma() { return getResources().getConfiguration().getLocales().get(0).getLanguage().toLowerCase(Locale.ROOT); }
+        @JavascriptInterface public String clave(String otro) { return app.estacion.clave(otro); }
+        @JavascriptInterface public boolean encima() { return Settings.canDrawOverlays(MainActivity.this); }
+        @JavascriptInterface public boolean inicio() { return esInicio(); }
         @JavascriptInterface public String version() { return BuildConfig.VERSION_NAME; }
         @JavascriptInterface public boolean ahorro() { return !((PowerManager) getSystemService(POWER_SERVICE)).isIgnoringBatteryOptimizations(getPackageName()); }
     }

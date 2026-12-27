@@ -10,4 +10,9 @@
     <string name="mensaje">Message</string>
     <string name="todos">Tous</string>
     <string name="tu">Vous</string>
+    <string name="escanea">Visez le code QR affiché par RadioChat sur l\'ordinateur</string>
+    <string name="sin_camara">Impossible d\'ouvrir la caméra</string>
+    <string name="otro_qr">Ce code ne vient pas de RadioChat</string>
+    <string name="toca">La radio est éteinte</string>
+    <string name="toca_texto">Le téléphone a redémarré. Touchez pour l\'allumer</string>
 </resources>
