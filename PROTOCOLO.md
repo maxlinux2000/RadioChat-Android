@@ -41,3 +41,6 @@ ráfaga va un tono de 0,6 s para abrir el VOX propio. La confirmación se espera
 el intermediario y el autor: `VIA9CIFRA>DESTINO: AUTOR9CIF» texto #K7` tiene que caber en 170 bytes.
 
 **Camino de vuelta.** Quien trae un mensaje con `AUTOR»` sabe llegar a ese autor: se apunta como un intermediario hasta que se anuncie.
+
+**Posición.** Un localizador de 8 o 10 caracteres dentro de cualquier mensaje: `📍 IN80DK50NA`. Si el error pasa de 50 m, detrás va `±80 m`.
+Por JS8Call llega sin el dibujo, y se reconoce igual.

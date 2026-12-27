@@ -50,6 +50,16 @@ public class PruebaRed {
         a.e.manda("30CB2", "sin primer aviso"); c.pasa(90000); l = a.dicho.stream().filter(x -> x.contains("sin primer aviso")).findFirst().get(); p.emite("30A1: ✓✓ " + l.substring(l.length() - 3) + " 30CB2", "30P1"); c.pasa(4000); ok("vale el ✓✓ aunque se perdiera el ✓", estado(a, "sin primer aviso").equals("entregado"));
     }
 
+    static void posicion() {
+        ok("localizadores", Grid.de(40.4168, -3.7038, 6).equals("IN80DK") && Grid.de(40.4168, -3.7038, 10).startsWith("IN80DK") && Grid.de(-33.8568, 151.2153, 6).equals("QF56OD") && Grid.de(90, 180, 10).equals("RR99XX99XX") && Grid.de(-90, -180, 10).equals("AA00AA00AA"), Grid.de(40.4168, -3.7038, 10));
+        double peor = 0; Random z = new Random(5); for (int i = 0; i < 20000; i++) { double a = z.nextDouble() * 170 - 85, b = z.nextDouble() * 360 - 180; String g = Grid.de(a, b, 10); double la = (g.charAt(1) - 'A') * 10 - 90 + (g.charAt(3) - '0') + (g.charAt(5) - 'A') / 24.0 + (g.charAt(7) - '0') / 240.0 + (g.charAt(9) - 'A' + .5) / 5760, lo = (g.charAt(0) - 'A') * 20 - 180 + (g.charAt(2) - '0') * 2 + (g.charAt(4) - 'A') / 12.0 + (g.charAt(6) - '0') / 120.0 + (g.charAt(8) - 'A' + .5) / 2880; peor = Math.max(peor, Math.hypot((la - a) * 111195, (lo - b) * 111195 * Math.cos(Math.toRadians(a)))); }
+        ok("con 10 caracteres, error máximo en metros", peor < 25, Math.round(peor));
+        ok("en el borde no va y viene", !Grid.fuera("IN80DK", 40.4168, -3.7500 + 0.0833 + 0.003) && Grid.fuera("IN80DK", 40.4168, -3.60) && Grid.fuera("", 40, -3));
+        Canal c = new Canal(9); Canal.Punto a = c.nueva("30A1", "zona", "IN80DK"), b = c.nueva("30B1"); c.unen(a, b); c.pasa(6 * 60_000); a.dicho.clear(); a.e.ajusta("zona", "IN80EK"); c.pasa(6 * 60_000);
+        ok("al cambiar de zona se anuncia", a.dicho.stream().anyMatch(x -> x.startsWith("QTH IN80EK")), a.dicho);
+        a.dicho.clear(); for (int i = 0; i < 20; i++) { a.e.ajusta("zona", i % 2 == 0 ? "IN80DK" : "IN80EK"); c.pasa(60_000); } long n = a.dicho.stream().filter(x -> x.startsWith("QTH")).count(); ok("pero no más de una vez cada 5 minutos", n >= 3 && n <= 5, n);
+    }
+
     static void dosRepetidores() {
         Canal c = new Canal(3); Canal.Punto r1 = c.nueva("30R1", "repetidor", "1"), r2 = c.nueva("30R2", "repetidor", "1"), a = c.nueva("30A1"), b = c.nueva("30B1"), m = c.nueva("30M1");
         c.unen(r1, r2); c.unen(a, r1); c.unen(b, r2); c.unen(m, r1); c.unen(m, r2); c.pasa(15 * 60_000);
@@ -72,5 +82,5 @@ public class PruebaRed {
         ok("150 mensajes con un 10 % de ráfagas perdidas", dobles == 0 && perdidos == 0, "llegan " + (total - perdidos), "con ✓✓ " + entregados, "dobles " + dobles);
     }
 
-    public static void main(String[] a) { directo(); repetidor(); dosRepetidores(); puente(); trajin(); System.out.println(mal == 0 ? "TODO BIEN" : "FALLAN " + mal); System.exit(mal); }
+    public static void main(String[] a) { directo(); repetidor(); dosRepetidores(); puente(); posicion(); trajin(); System.out.println(mal == 0 ? "TODO BIEN" : "FALLAN " + mal); System.exit(mal); }
 }

@@ -59,7 +59,7 @@ public final class Estacion {
     private final Map<String, ArrayDeque<Long>> contestadas = new HashMap<>();
     private final LinkedHashSet<String> vales = new LinkedHashSet<>();              // confirmaciones por dar
     private long siguiente = 1, oidoEn, reservado, libreDesde, anuncioEn = -1, anuncioUlt;
-    private boolean eco, transmitia;
+    private boolean eco, transmitia, pausada;
     private Trabajo trabajo;
     private String antesEstado = "", antesContactos = "";
     private long repaso;
@@ -139,19 +139,22 @@ public final class Estacion {
                 }
                 v = String.join(" ", g);
                 break;
-            case "nivel": v = tope(v, 5, 100); break;
+            case "nivel": case "volumen": v = tope(v, 5, 100); break;
             case "previo": v = tope(v, 0, 2000); break;
             case "espera": v = tope(v, 0, 5000); break;
             case "anuncio": v = tope(v, 0, 240); if (!v.equals("0") && Integer.parseInt(v) < 5) v = "5"; break;
-            case "reenvio": case "repetidor": case "contesta": v = tope(v, 0, 1); break;
+            case "reenvio": case "repetidor": case "contesta": case "seguir": case "asistente": v = tope(v, 0, 1); break;
             case "entrada": case "salida": break;
             case "avisos": if (!v.equals("no") && !v.equals("mio")) v = "todo"; break;
             default: throw new Aviso("Hay una opción no válida");
         }
+        boolean mudanza = k.equals("zona") && !v.equals(ajuste("zona", ""));
         boolean primera = k.equals("nombre") && yo().isEmpty();
         cfg.put(k, v);
         almacen.ajusta(k, v);
         if (primera || k.equals("repetidor") || k.equals("nombre")) programaAnuncio(aire.ahora() + 5000);
+        // que los demás sepan dónde se está ahora; en coche se cambia de zona cada pocos minutos
+        if (mudanza && numero("anuncio", 15) > 0) programaAnuncio(Math.max(aire.ahora(), anuncioUlt + 5 * MIN) + 5000 + azar.nextInt(20_000));
         oyente.cambio("{\"t\":\"cfg\",\"cfg\":" + cfgJson() + "}");
     }
 
@@ -521,7 +524,7 @@ public final class Estacion {
         }
         boolean ocupado = aire.ocupado();
         if (ocupado || t < reservado) libreDesde = t;
-        if (yo().isEmpty()) return;
+        if (yo().isEmpty() || pausada) return;
         if (!vales.isEmpty()) {                     // cuando el VOX del otro haya soltado
             if (t >= oidoEn + espera() && t >= reservado) {
                 String v = vales.iterator().next();
@@ -622,6 +625,12 @@ public final class Estacion {
         return (c != null && Math.max(c.oido, c.sabida) > m.ultimo) || t - m.ultimo > VIGENCIA;
     }
 
+    /** Mientras se ajustan los volúmenes: se sigue recibiendo, pero no se transmite nada por cuenta propia. */
+    public synchronized void pausa(boolean si) {
+        pausada = si;
+        if (trabajo != null && !trabajo.enAntena && !trabajo.alAire) trabajo.buscaHueco(aire.ahora());
+    }
+
     /** Botón Parar: olvida lo que se estaba transmitiendo. El audio lo corta quien llama. */
     public synchronized void calla() {
         vales.clear();
@@ -719,7 +728,7 @@ public final class Estacion {
 
     private String cfgJson() {
         String[] d = {"nombre", "", "zona", "", "info", "", "grupos", "", "nivel", "80", "previo", "600", "espera", "1500", "anuncio", "15",
-                "reenvio", "1", "repetidor", "0", "contesta", "1", "entrada", "", "salida", "", "avisos", "todo"};
+                "reenvio", "1", "repetidor", "0", "contesta", "1", "entrada", "", "salida", "", "avisos", "todo", "seguir", "0", "volumen", "80", "asistente", "0"};
         StringBuilder b = new StringBuilder("{");
         for (int i = 0; i < d.length; i += 2) b.append(i > 0 ? "," : "").append(Json.q(d[i])).append(':').append(Json.q(ajuste(d[i], d[i + 1])));
         return b.append('}').toString();

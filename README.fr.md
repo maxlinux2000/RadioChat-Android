@@ -20,6 +20,9 @@ Vous écrivez, et le téléphone émet le texte par votre talkie sous forme d'un
 - **Réseau :** les messages passent de station en station. En **mode répéteur**, un téléphone avec son talkie sur un point haut sert à tous.
 - **Continue d'écouter** écran éteint, prévient et permet de répondre depuis la notification.
 - Compatible avec RadioChat pour ordinateur et avec l'application [Rattlegram](https://github.com/aicodix/rattlegram) d'origine, qui ne confirme pas.
+- **Votre position** en un geste, envoyée sous forme de localisateur à 10 caractères (`IN80DK50NA`), environ 20 × 30 m. Elle peut aussi **suivre
+  votre zone** en voyage.
+- **Carte** du monde hors ligne, avec les stations, leurs distances et la grille des zones.
 - Sans publicité, sans compte et sans accès à Internet. Cinq langues, thème clair et sombre.
 
 > **Tout est émis en clair** et l'application **émet toute seule** (elle s'annonce, confirme et relaie). En PMR446, beaucoup de pays n'autorisent ni les données, ni les stations fixes ou les relais. Vérifiez vos règles, surtout avant de laisser un répéteur en marche.
@@ -29,7 +32,7 @@ Vous écrivez, et le téléphone émet le texte par votre talkie sous forme d'un
 2. Donnez un nom à votre station et acceptez l'accès au micro : c'est par là qu'entre le talkie.
 3. Mettez le talkie en **VOX**, sensibilité élevée, sans roger beep.
 4. Reliez téléphone et talkie par un câble audio, ou rapprochez-les : haut-parleur contre micro.
-5. Dans **Radio**, appuyez sur « Émettre 2 s de tonalité ». Le talkie doit passer en émission. Sinon, montez le volume.
+5. Suivez l'**assistant de volume** : il mesure ce qui entre, cherche le volume qui déclenche le VOX et l'essaie avec une autre station. À refaire quand vous voulez depuis **Réglages** ou **Radio**.
 
 Pour essayer sans talkies, deux téléphones côte à côte suffisent, par le haut-parleur.
 
@@ -48,3 +51,4 @@ Un vieux téléphone, branché, avec son talkie sur un point haut. Activez-le da
 
 ## État et licence
 Version expérimentale, testée en simulation. [GPL-3.0](LICENSE). Le modem vient de [Rattlegram](https://github.com/aicodix/rattlegram), d'Ahmet Inan, avec sa licence dans `app/src/main/cpp/rattlegram/LICENSE`.
+Carte : Natural Earth et [GeoNames](https://www.geonames.org) (CC BY 4.0).

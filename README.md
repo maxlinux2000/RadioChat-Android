@@ -21,6 +21,9 @@ reciben, lo confirman y lo llevan a quien no os oye directamente.
 - **Red:** los mensajes pasan de estación en estación. Con el **modo repetidor**, un teléfono con su walkie en un sitio alto da servicio a todos.
 - **Sigue escuchando** con la pantalla apagada, avisa y deja contestar desde la notificación.
 - Se entiende con RadioChat para ordenador (0.12.0 o posterior) y con la app [Rattlegram](https://github.com/aicodix/rattlegram) original, que no confirma.
+- **Tu posición** en un toque: se manda como un localizador de 10 caracteres (`IN80DK50NA`), que son unos 20 × 30 m. Y puede **seguir tu zona**
+  mientras viajas.
+- **Mapa** del mundo sin conexión, con las estaciones, sus distancias y la cuadrícula de zonas.
 - Sin anuncios, sin cuentas y sin permiso de Internet. Cinco idiomas, tema claro y oscuro.
 
 > **Todo va en claro** y la app **transmite sola** (se anuncia, confirma y reenvía). En PMR446 muchos países no admiten datos, ni estaciones
@@ -31,7 +34,8 @@ reciben, lo confirman y lo llevan a quien no os oye directamente.
 2. Ponle un nombre a tu estación y acepta el permiso del micrófono: es por donde entra el walkie.
 3. Pon el walkie en **VOX**, con sensibilidad alta y sin roger beep.
 4. Une el teléfono y el walkie con un cable de audio, o acércalos: altavoz con micrófono.
-5. En **Radio**, pulsa «Transmitir 2 s de tono». El walkie tiene que ponerse a transmitir. Si no, sube el volumen.
+5. Sigue el **asistente de volúmenes**: mide lo que entra, busca el volumen con el que salta el VOX y lo prueba con otra estación. Puedes
+   repetirlo en **Ajustes** o en **Radio**.
 
 Para probar sin walkies bastan dos teléfonos cerca, por el altavoz.
 
@@ -52,7 +56,7 @@ difícil acceso es mejor un ordenador pequeño con RadioChat para Linux, que tie
 `bash empaqueta/compila.sh`, con un JDK 17 o posterior y el SDK de Android. En GitHub lo hace `.github/workflows/apk.yml`, que además lo prueba en
 un emulador. Para que cada versión se instale encima de la anterior necesitas tu propia firma: `bash empaqueta/crea_firma.sh`.
 ```
-git tag v0.1.0 && git push origin v0.1.0
+git tag v0.4.0 && git push origin v0.4.0
 ```
 
 ## Por dentro
@@ -67,3 +71,4 @@ El protocolo está en [PROTOCOLO.md](PROTOCOLO.md) y es el mismo en los dos prog
 ## Estado y licencia
 Versión experimental, probada en simulación. Licencia [GPL-3.0](LICENSE). El módem es de [Rattlegram](https://github.com/aicodix/rattlegram), de Ahmet Inan,
 con su licencia en `app/src/main/cpp/rattlegram/LICENSE`.
+Mapa: Natural Earth y [GeoNames](https://www.geonames.org) (CC BY 4.0).

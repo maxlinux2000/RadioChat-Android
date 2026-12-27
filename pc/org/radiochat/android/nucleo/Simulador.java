@@ -13,6 +13,7 @@ import java.util.concurrent.Executors;
 public class Simulador {
     static final List<String> cola = new ArrayList<>();
     static boolean encendida = true;
+    static volatile int db = -52, volumen = 40;
     static void suelta(String j) { synchronized (cola) { cola.add(j); cola.notifyAll(); } }
 
     public static void main(String[] a) throws Exception {
@@ -50,6 +51,12 @@ public class Simulador {
             if (p.equals("/index.html")) b = new String(b, StandardCharsets.UTF_8).replace("<script src=\"textos.js\">", shim + "<script src=\"textos.js\">").getBytes(StandardCharsets.UTF_8);
             manda(h, b, p.endsWith("html") ? "text/html; charset=utf-8" : p.endsWith("css") ? "text/css" : p.endsWith("js") ? "text/javascript; charset=utf-8" : "image/webp");
         });
+        s.createContext("/mapa/", h -> {
+            try (InputStream i = new java.util.zip.GZIPInputStream(Files.newInputStream(Paths.get("app/src/main/assets/mapa", Paths.get(h.getRequestURI().getPath()).getFileName() + ".z")))) {
+                ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] b = new byte[65536]; for (int n; (n = i.read(b)) > 0; ) o.write(b, 0, n);
+                manda(h, o.toByteArray(), "application/octet-stream");
+            }
+        });
         s.createContext("/orden", h -> {
             Map<String, String> q = new HashMap<>();
             for (String x : h.getRequestURI().getRawQuery().split("&")) { String[] v = x.split("=", 2); q.put(v[0], URLDecoder.decode(v[1], "UTF-8")); }
@@ -68,7 +75,13 @@ public class Simulador {
                         case "ajusta": yo.e.ajusta(A, B); break;
                         case "anuncia": yo.e.anunciate(); break;
                         case "calla": yo.e.calla(); break;
+                        case "pausa": yo.e.pausa(A.equals("1")); break;
+                        case "volumen": volumen = Integer.parseInt(A.isEmpty() ? "80" : A); break;
+                        case "tono": System.out.println("tono " + A + " % " + B + " ms"); break;
+                        case "simdb": db = Integer.parseInt(A); break;
                         case "lugar": suelta("{\"t\":\"zona\",\"zona\":\"IN80DK\"}"); break;
+                        case "seguir": yo.e.ajusta("seguir", "1"); break;
+                        case "exacta": new Thread(() -> { try { Thread.sleep(700); suelta("{\"t\":\"posicion\",\"grid\":\"" + Grid.de(40.4168, -3.7038, 6) + "\",\"m\":1800}"); Thread.sleep(1500); suelta("{\"t\":\"posicion\",\"grid\":\"" + Grid.de(40.4168, -3.7038, 10) + "\",\"m\":8}"); } catch (InterruptedException e) { } }).start(); break;
                         case "enciende": encendida = true; break;
                         case "apaga": encendida = false; break;
                         default:
@@ -84,7 +97,7 @@ public class Simulador {
                 if (n < 0) n = Math.max(0, cola.size() - 3);
                 try { if (cola.size() == n) cola.wait(400); } catch (InterruptedException e) { return; }
                 List<String> v = new ArrayList<>(cola.subList(n, cola.size()));
-                v.add("{\"t\":\"radio\",\"encendida\":" + encendida + ",\"error\":\"\",\"db\":" + (-52 + new Random().nextInt(6)) + ",\"volumen\":80,\"cable\":true,\"entradas\":[{\"clave\":\"15|x\",\"tipo\":\"mic\",\"nombre\":\"x\"},{\"clave\":\"22|USB Audio\",\"tipo\":\"usb\",\"nombre\":\"USB Audio\"}],\"salidas\":[{\"clave\":\"2|x\",\"tipo\":\"altavoz\",\"nombre\":\"x\"}]}");
+                v.add("{\"t\":\"radio\",\"encendida\":" + encendida + ",\"error\":\"\",\"db\":" + (db + new Random().nextInt(4)) + ",\"volumen\":" + volumen + ",\"cable\":true,\"entradas\":[{\"clave\":\"15|x\",\"tipo\":\"mic\",\"nombre\":\"x\"},{\"clave\":\"22|USB Audio\",\"tipo\":\"usb\",\"nombre\":\"USB Audio\"}],\"salidas\":[{\"clave\":\"2|x\",\"tipo\":\"altavoz\",\"nombre\":\"x\"}]}");
                 j = "{\"n\":" + cola.size() + ",\"v\":" + Json.lista(v) + "}";
             }
             manda(h, j.getBytes(StandardCharsets.UTF_8), "application/json");

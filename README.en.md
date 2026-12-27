@@ -20,6 +20,8 @@ You type, and the phone sends the text through your handheld as a one-second sou
 - **Network:** messages hop from station to station. In **repeater mode**, a phone with its handheld on high ground serves everyone.
 - **Keeps listening** with the screen off, notifies you and lets you reply from the notification.
 - Works with RadioChat for computers and with the original [Rattlegram](https://github.com/aicodix/rattlegram) app, which does not confirm.
+- **Your position** in one tap, sent as a 10-character locator (`IN80DK50NA`), about 20 × 30 m. It can also **follow your locator** as you travel.
+- **World map** that works offline, with stations, distances and the locator grid.
 - No ads, no accounts and no Internet permission. Five languages, light and dark theme.
 
 > **Everything is sent in the clear** and the app **transmits by itself** (it announces, confirms and relays). On PMR446 many countries do not allow data, or base stations and repeaters. Check your rules first, especially before leaving a repeater running.
@@ -29,7 +31,7 @@ You type, and the phone sends the text through your handheld as a one-second sou
 2. Name your station and accept the microphone permission: that is where the handheld comes in.
 3. Set the handheld to **VOX**, high sensitivity, roger beep off.
 4. Join phone and handheld with an audio cable, or hold them close: speaker to microphone.
-5. In **Radio**, press "Transmit a 2 s tone". The handheld must start transmitting. If not, turn the volume up.
+5. Follow the **volume wizard**: it measures what comes in, finds the volume that triggers VOX and tests it with another station. You can repeat it from **Settings** or **Radio**.
 
 To try it without handhelds, two phones side by side are enough, using the speaker.
 
@@ -48,3 +50,4 @@ An old phone, plugged in, with its handheld on high ground. Turn it on in **Radi
 
 ## Status and licence
 Experimental, tested in simulation. [GPL-3.0](LICENSE). The modem is from [Rattlegram](https://github.com/aicodix/rattlegram), by Ahmet Inan, under its own licence in `app/src/main/cpp/rattlegram/LICENSE`.
+Map: Natural Earth and [GeoNames](https://www.geonames.org) (CC BY 4.0).

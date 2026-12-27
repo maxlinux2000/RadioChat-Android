@@ -12,10 +12,12 @@
 <symbol id="i-manda" viewBox="0 0 24 24"><path d="M4 12l16-8-5 16-3.5-6.5z"/></symbol>
 <symbol id="i-puntos" viewBox="0 0 24 24"><path d="M12 5h.01M12 12h.01M12 19h.01"/></symbol>
 <symbol id="i-busca" viewBox="0 0 24 24"><path d="M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM15.5 15.5L21 21"/></symbol>
+<symbol id="i-mapa" viewBox="0 0 24 24"><path d="M9 4L3 6.500V20l6-2.500 6 2.500 6-2.500V4l-6 2.500zM9 4v13.500M15 6.500V20"/></symbol>
+<symbol id="i-chincheta" viewBox="0 0 24 24"><path d="M12 21.500c4.500-5 7-8.500 7-11.500a7 7 0 0 0-14 0c0 3 2.500 6.500 7 11.500zM12 7.500a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5z"/></symbol>
 <symbol id="i-todos" viewBox="0 0 24 24"><path d="M12 12h.01M8.5 15.5a5 5 0 0 1 0-7M15.500 8.500a5 5 0 0 1 0 7M5.600 18.400a9 9 0 0 1 0-12.800M18.400 5.600a9 9 0 0 1 0 12.800"/></symbol>
 </defs></svg>
 <div id="casa">
- <header class="cab"><h1 id="titulo">RadioChat</h1><button id="canal" class="canal"></button><button class="ic" id="buscar" aria-label="Buscar"><svg><use href="#i-busca"/></svg></button></header>
+ <header class="cab"><h1 id="titulo">RadioChat</h1><button id="canal" class="canal"></button><button class="ic" id="ver-mapa" aria-label="Mapa" hidden><svg><use href="#i-mapa"/></svg></button><button class="ic" id="buscar" aria-label="Buscar"><svg><use href="#i-busca"/></svg></button></header>
  <div id="apagada" hidden><span>La radio está apagada: no se recibe nada.</span><button data-o="enciende">Encender</button></div>
  <main id="p-chats"><input id="filtro" type="search" placeholder="Buscar" aria-label="Buscar" hidden autocomplete="off"><div id="chats"></div><button id="nuevo" class="redondo" aria-label="Mensaje nuevo"><svg><use href="#i-mas"/></svg></button></main>
  <main id="p-gente" hidden><div id="gente"></div></main>
@@ -25,7 +27,7 @@
   <section class="tarjeta"><h2>Conexión con el walkie</h2>
    <label>Entra por<select id="entrada" data-k="entrada"></select></label><label>Sale por<select id="salida" data-k="salida"></select></label>
    <p class="nota" id="r-volumen"></p><p class="nota">Con cable o acercando el teléfono al walkie. El walkie tiene que estar en VOX.</p>
-   <div class="botones"><button data-o="prueba">Transmitir 2 s de tono</button><button data-o="volumen">Ajustar el volumen</button><button data-o="calla" id="r-calla">Parar</button></div></section>
+   <div class="botones"><button class="fuerte" data-guia>Asistente de volúmenes</button><button data-o="prueba">Transmitir 2 s de tono</button><button data-o="volumen" id="r-ajusta">Recuperar el volumen</button><button data-o="calla" id="r-calla">Parar</button></div></section>
   <section class="tarjeta"><h2>Red</h2>
    <label class="si"><span>Reenviar mensajes de otros<em>Los lleva a quien no se oye directamente, y los guarda hasta 72 horas.</em></span><input type="checkbox" data-k="reenvio"></label>
    <label class="si"><span>Modo repetidor<em>Repite para todos lo que oye. Es para un teléfono fijo en un sitio alto, enchufado y con su walkie. Con uno por zona basta.</em></span><input type="checkbox" data-k="repetidor"></label>
@@ -33,10 +35,11 @@
  <main id="p-ajustes" hidden>
   <section class="tarjeta"><h2>Mi estación</h2>
    <label>Nombre<input data-k="nombre" class="may" maxlength="9" placeholder="30XYZ123" autocomplete="off" spellcheck="false"></label>
-   <label>Zona<input data-k="zona" id="zona" class="may" maxlength="6" placeholder="IN80DK" autocomplete="off" spellcheck="false"></label><div class="botones"><button data-o="lugar">Usar mi ubicación</button></div><p class="nota">La zona es un cuadro de unos 5 × 7 km. Se transmite para calcular distancias.</p>
+   <label>Zona<input data-k="zona" id="zona" class="may" maxlength="6" placeholder="IN80DK" autocomplete="off" spellcheck="false"></label><div class="botones"><button data-o="lugar">Usar mi ubicación</button><button id="elige-mapa">Elegir en el mapa</button></div><label class="si"><span>Seguir mi posición<em>Cambia la zona sola cuando viajas y se lo dice a los demás. Usa el GPS mientras la radio está encendida.</em></span><input type="checkbox" id="seguir" data-k="seguir"></label><p class="nota">La zona es un cuadro de unos 5 × 7 km. Se transmite para calcular distancias.</p>
    <label>Texto de INFO<input data-k="info" maxlength="100" placeholder="Walkie en la terraza"></label>
    <label>Grupos<input data-k="grupos" class="may" placeholder="@MADRID @SIERRA" autocomplete="off" spellcheck="false"></label></section>
   <section class="tarjeta"><h2>Transmisión</h2>
+   <div class="botones"><button class="fuerte" data-guia>Asistente de volúmenes</button></div><p class="nota">Ajusta paso a paso el volumen del walkie y el del móvil. Repítelo si cambias de walkie, de cable o de móvil.</p>
    <label>Volumen de la señal<input type="range" data-k="nivel" min="5" max="100" step="5"></label>
    <label>Tono previo para abrir el VOX (ms)<input type="number" inputmode="numeric" data-k="previo" min="0" max="2000" step="50"></label><p class="nota">Súbelo si a los demás les falta el principio.</p>
    <label>Espera antes de contestar (ms)<input type="number" inputmode="numeric" data-k="espera" min="0" max="5000" step="100"></label><p class="nota">Súbela si llegan los mensajes pero no los ✓✓.</p>
@@ -46,13 +49,13 @@
    <label>Avisar de<select data-k="avisos"><option value="todo">Todos los mensajes</option><option value="mio">Solo los que son para mí</option><option value="no">Ninguno</option></select></label>
    <p class="nota">Los avisos vibran pero no suenan: el sonido saldría por el walkie. Activa también «No molestar» para las demás apps.</p>
    <div id="ahorro"><p class="nota">El ahorro de batería puede cortar la escucha con la pantalla apagada. Busca RadioChat en la lista y elige «No optimizar».</p><div class="botones"><button data-o="bateria">Quitar el ahorro de batería</button></div></div></section>
-  <section class="tarjeta"><h2>Acerca de</h2><p id="version"></p><p class="nota">Todo va en claro: cualquiera en la frecuencia puede leerlo. Comprueba qué permite la normativa de tu país, sobre todo para el modo repetidor.</p><p class="nota">Módem de <a href="https://github.com/aicodix/rattlegram">Rattlegram</a>, de Ahmet Inan. Licencia GPL-3.0.</p></section></main>
+  <section class="tarjeta"><h2>Acerca de</h2><p id="version"></p><p class="nota">Todo va en claro: cualquiera en la frecuencia puede leerlo. Comprueba qué permite la normativa de tu país, sobre todo para el modo repetidor.</p><p class="nota">Módem de <a href="https://github.com/aicodix/rattlegram">Rattlegram</a>, de Ahmet Inan. Licencia GPL-3.0.</p><p class="nota">Mapa: Natural Earth y GeoNames (CC BY 4.0).</p></section></main>
  <nav id="pie" role="tablist"><button role="tab" data-p="chats"><svg><use href="#i-chats"/></svg><span>Chats</span><b id="sinleer" hidden></b></button><button role="tab" data-p="gente"><svg><use href="#i-gente"/></svg><span>Estaciones</span></button><button role="tab" data-p="radio"><svg><use href="#i-radio"/></svg><span>Radio</span></button><button role="tab" data-p="ajustes"><svg><use href="#i-ajustes"/></svg><span>Ajustes</span></button></nav>
 </div>
 <div id="chat" hidden>
  <header class="cab"><button class="ic" id="atras" aria-label="Volver"><svg><use href="#i-atras"/></svg></button><span class="av" id="c-av"></span><div class="quien"><h1 id="c-nom"></h1><p id="c-det"></p></div><button class="ic" id="c-menu" aria-label="Opciones"><svg><use href="#i-puntos"/></svg></button></header>
  <div id="hilo"></div>
- <form id="escribe"><div id="aire"></div><div class="caja"><textarea id="texto" rows="1" placeholder="Mensaje" aria-label="Mensaje"></textarea><button class="redondo" id="enviar" aria-label="Enviar" disabled><svg><use href="#i-manda"/></svg></button></div></form>
+ <form id="escribe"><div id="aire"></div><div class="caja"><div class="campo"><textarea id="texto" rows="1" placeholder="Mensaje" aria-label="Mensaje"></textarea><button type="button" id="pos" aria-label="Enviar mi posición"><svg><use href="#i-chincheta"/></svg></button></div><button class="redondo" id="enviar" aria-label="Enviar" disabled><svg><use href="#i-manda"/></svg></button></div></form>
 </div>
 <dialog id="hoja"></dialog><div id="tostada" role="status" hidden></div>
-<script src="textos.js"></script><script src="app.js"></script></body></html>
+<script src="textos.js"></script><script src="idioma.js"></script><script src="mapa.js"></script><script src="guia.js"></script><script src="app.js"></script></body></html>

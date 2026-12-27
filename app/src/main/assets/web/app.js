@@ -1,10 +1,6 @@
-/* La pantalla de RadioChat. Habla con la app por App.orden() y recibe los cambios en llega(). El español es la clave de cada traducción. */
+/* La pantalla de RadioChat. Habla con la app por App.orden() y recibe los cambios en llega(). */
 "use strict";
-const IDIOMA=(()=>{const i=App.idioma();return i==="es"||TEXTOS[i]?i:"en"})(),LOC={es:"es-ES",en:"en-GB",fr:"fr-FR",it:"it-IT",de:"de-DE"}[IDIOMA],T=TEXTOS[IDIOMA]||{};
-const _=(k,d)=>{const s=T[k]??k;return d?s.replace(/\{(\w+)\}/g,(m,n)=>d[n]??m):s};
-document.documentElement.lang=LOC;
-{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);for(let n;n=w.nextNode();){const x=n.data.trim();if(x&&T[x]&&n.parentNode.nodeName!=="SCRIPT")n.data=n.data.replace(x,()=>T[x])}
- for(const e of document.querySelectorAll("[placeholder],[aria-label]"))for(const a of["placeholder","aria-label"]){const x=e.getAttribute(a);if(x&&T[x])e.setAttribute(a,T[x])}}
+traduce(document.body);
 const $=i=>document.getElementById(i),TODOS="TODOS";
 const S={cfg:{},ms:new Map(),ct:new Map(),radio:{},estado:{},pag:"chats",otro:null,borrador:{},vistos:0};
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -41,15 +37,25 @@ function pintaCab(){const i=S.otro,c=S.ct.get(i);if(!i)return;avatar($("c-av"),i
 function pintaHilo(baja){const h=$("hilo"),abajo=baja||h.scrollHeight-h.scrollTop-h.clientHeight<90,v=[...S.ms.values()].filter(m=>m.otro===S.otro),f=document.createDocumentFragment();let d="",au=null;
  for(const m of v){if(dia(m.hora)!==d){d=dia(m.hora);f.append(el("div","dia",d));au=null}
   const quien=m.mio?"":m.autor+m.via,b=el("div","m"+(m.mio?" mio":"")+(quien===au?" sigue":"")),s=el("small");b.dataset.n=m.n;
-  if(!m.mio&&difusion(S.otro)&&quien!==au){const a=el("span","a",m.autor);a.style.color=color(m.autor);b.append(a)}au=quien;b.append(document.createTextNode(m.texto));
+  if(!m.mio&&difusion(S.otro)&&quien!==au){const a=el("span","a",m.autor);a.style.color=color(m.autor);b.append(a)}au=quien;ponTexto(b,m);
   s.append((m.auto?_("Automático")+" · ":"")+(!m.mio&&m.via?_("por {e}",{e:m.via})+" · ":m.mio&&["camino","espera","fallo","cancelado"].includes(m.estado)?decir(m)+" · ":"")+hora(m.hora)+" ");if(m.mio)s.append(marcas(m));if(m.estado==="fallo")s.classList.add("mal");b.append(s);f.append(b)}
  if(!v.length)f.append(el("p","vacio",S.otro===TODOS?_("Saluda a quien esté cerca."):_("Escribe el primer mensaje.")));h.replaceChildren(f);if(abajo)h.scrollTop=h.scrollHeight}
+/* Una posición viaja como texto: un localizador de 8 o 10 caracteres. En la página se ve como un enlace al mapa */
+const RE_POS=/(?:📍\s*)?\b([A-R]{2}\d\d[A-X]{2}\d\d(?:[A-X]{2})?)\b/,posDe=t=>RE_POS.exec(t)?.[1];
+function ponTexto(b,m){const x=RE_POS.exec(m.texto);if(!x)return b.append(m.texto);const p=el("button","pos");p.type="button";p.innerHTML='<svg><use href="#i-chincheta"/></svg>';p.append(x[1]);b.append(m.texto.slice(0,x.index),p,m.texto.slice(x.index+x[0].length))}
+const verPos=m=>mapa({punto:{i:m.autor,zona:posDe(m.texto),hora:m.hora}});
 function leido(){let n=0;for(const m of S.ms.values())if(m.otro===S.otro&&!m.mio&&!m.leido){m.leido=true;n++}if(n){orden("leido",S.otro);pintaChats()}}
 function abre(i){cierraHoja();S.otro=i;$("chat").hidden=false;$("texto").value=S.borrador[i]||"";orden("abierta",i);pintaCab();pintaHilo(true);leido();mide()}
 function cierraChat(){S.borrador[S.otro]=$("texto").value;S.otro=null;$("chat").hidden=true;orden("abierta","");$("texto").blur();pintaChats()}
-function atras(){if($("hoja").open){cierraHoja();return true}if(S.otro){cierraChat();return true}if(!$("filtro").hidden){$("filtro").value="";$("filtro").hidden=true;pintaChats();return true}if(S.pag!=="chats"){pagina("chats");return true}return false}
+/* ---- mapa */
+/* elegir la zona a mano deja de seguir la posición: si no, se cambiaría sola al rato */
+const dejaSeguir=()=>S.cfg.seguir==="1"&&orden("ajusta","seguir",0),ponZona=z=>{dejaSeguir();return orden("ajusta","zona",z)};
+let punto=null;
+function enMapa(){const v=[...S.ct.values()].filter(c=>c.i!==S.cfg.nombre).map(c=>punto?.i===c.i?{...c,zona:punto.zona,hora:punto.hora}:c),mia=punto?.i===S.cfg.nombre;if(punto&&!mia&&!v.some(c=>c.i===punto.i))v.push(punto);const z=v.filter(c=>Mapa.casilla(c.zona||""));return{yo:S.cfg.nombre,zona:mia?punto.zona:S.cfg.zona,sinzona:v.length-z.length,estaciones:z.map(c=>({nombre:c.i,nota:c.nota,zona:c.zona,clase:c.directa?"directa":c.via?"indirecta":"sin",vias:c.via?[[c.via]]:[],detalle:[c.hora?_("Posición enviada a las {h}",{h:cuando(c.hora)}):"",como(S.ct.get(c.i)),c.directa?_("señal {n} dB",{n:db(c.snr)}):"",c.repetidor?_("RadioChat, como repetidor"):""].filter(Boolean)}))}}
+async function mapa(x){cierraHoja();punto=x?.punto||null;const p=punto&&Mapa.centro(punto.zona);if(punto)x={ver:punto.i};await Mapa.abre({...enMapa(),abre:i=>{if(S.otro!==i)abre(i)},pon:ponZona,...x});if(p)Mapa._va(p[0],p[1],14);console.log("mapa listo, lugares: "+Mapa.listo())}
+function atras(){if(Mapa.abierto()){Mapa.cierra();return true}if($("hoja").open){cierraHoja();return true}if(Guia.abierta()){Guia.atras();return true}if(S.otro){cierraChat();return true}if(!$("filtro").hidden){$("filtro").value="";$("filtro").hidden=true;pintaChats();return true}if(S.pag!=="chats"){pagina("chats");return true}return false}
 function comparte(t){S.borrador[TODOS]=t;pagina("chats");eligeDestino(t)}
-function vuelve(){if(S.otro)leido()}
+function vuelve(){Guia.vuelve();if(S.otro)leido()}
 /* lo que cabe: 170 bytes menos el nombre, el destino y el sitio para quien lo lleve */
 const B=new TextEncoder(),bytes=s=>B.encode(s).length,sitio=i=>170-bytes(i===TODOS?`${S.cfg.nombre}» `:`${grupo(i)?"":"123456789>"}${i}: ${S.cfg.nombre}»  #00`);
 function mide(){const t=$("texto"),v=t.value.trim(),q=sitio(S.otro)-bytes(v),a=$("aire");t.style.height="auto";t.style.height=Math.min(132,t.scrollHeight)+"px";a.className=q<0?"mal":"";a.textContent=q<0?_("Sobran {n} caracteres",{n:-q}):q<40?_("Quedan {n}",{n:q}):"";$("enviar").disabled=!v||q<0}
@@ -62,41 +68,50 @@ function pide(t,valor,f,boton,ayuda){const i=el("input"),b=el("button","fuerte",
 function eligeDestino(texto){const v=[...S.ct.values()].filter(c=>c.i!==S.cfg.nombre&&(c.directa||c.via)).slice(0,8),va=i=>{if(texto)S.borrador[i]=texto;abre(i)},i=pide(texto?_("¿A quién?"):_("Mensaje nuevo"),"",x=>{x=x.toUpperCase();if(!/^(@[A-Z0-9][A-Z0-9/]{1,7}|[A-Z0-9/]{3,9})$/.test(x)||x===S.cfg.nombre){tostada(_("Nombre de estación o de grupo no válido"));return false}setTimeout(()=>va(x))},_("Escribir"));i.placeholder="30XYZ123, @MADRID";i.className="may";i.maxLength=9;$("hoja").append(op(_("Todos"),()=>va(TODOS)),...v.map(c=>op(c.i+(c.nota?" · "+c.nota:""),()=>va(c.i))))}
 function ficha(i){const c=S.ct.get(i),d=el("dl"),p=(a,b)=>b&&d.append(el("dt","",a),el("dd","",b));if(c){p(_("Conexión"),como(c)+(c.saltos?` (${_(c.saltos===1?"1 intermediario":"{n} intermediarios",{n:c.saltos})})`:""));p(_("Señal"),c.oido?db(c.snr)+" dB":"");p(_("Zona"),c.zona&&c.zona+(km(c.zona)?", "+km(c.zona):""));p(_("Usa"),c.oido?c.repetidor?_("RadioChat, como repetidor"):c.radiochat?"RadioChat":"Rattlegram":"");p(_("Nota"),c.nota)}
  hoja(nombre(i),d,...(difusion(i)?[]:[["INFO?",_("Preguntar por su texto de información")],["SNR?",_("Preguntar con qué señal me oye")],["HEARING?",_("Preguntar a quién oye")]].map(([q,t])=>op(t,()=>{if(orden("manda",i,q)&&S.otro!==i)abre(i)}))),
+  ...(Mapa.casilla(c?.zona||"")?[op(_("Ver en el mapa"),()=>mapa({ver:i}))]:[]),
   ...(difusion(i)?[]:[op(_("Poner una nota"),()=>setTimeout(()=>pide(_("Nota de {e}",{e:i}),c?.nota||"",x=>orden("nota",i,x),_("Guardar"),_("Solo la ves tú. No se transmite.")).maxLength=60))]),
   op(_("Borrar la conversación"),()=>confirma(_("¿Borrar los mensajes con {e}?",{e:nombre(i)}),_("Borrar"),()=>{orden("vacia",i);if(S.otro)cierraChat()}),"mal"),...(c?[op(_("Quitar de la agenda"),()=>{orden("olvida",i);if(S.otro)cierraChat()},"mal")]:[]))}
 function confirma(t,b,f){setTimeout(()=>{const d=el("div","botones"),s=el("button","fuerte",b),n=el("button","",_("Cancelar"));s.onclick=()=>{cierraHoja();f()};n.onclick=cierraHoja;d.append(s,n);hoja(t,d)})}
-function menuMensaje(n){const m=S.ms.get(n);if(!m)return;const v=[op(_("Copiar"),()=>orden("copia",m.texto)&&tostada(_("Copiado")))];if(m.mio&&["espera","fallo","cancelado","enviado"].includes(m.estado))v.push(op(m.estado==="enviado"?_("Repetir"):_("Intentar ahora"),()=>orden("reintenta",n)));if(m.mio&&["cola","espera"].includes(m.estado))v.push(op(_("Cancelar el envío"),()=>orden("cancela",n),"mal"));if(!m.mio&&difusion(m.otro))v.push(op(_("Responder a {e}",{e:m.autor}),()=>abre(m.autor)));
+function menuMensaje(n){const m=S.ms.get(n);if(!m)return;const v=[op(_("Copiar"),()=>orden("copia",m.texto)&&tostada(_("Copiado")))],q=posDe(m.texto);if(q)v.unshift(op(_("Ver en el mapa"),()=>verPos(m)),op(_("Abrir en otra app de mapas"),()=>orden("geo",Mapa.centro(q).map(x=>x.toFixed(5)).join(","),m.autor)));if(m.mio&&["espera","fallo","cancelado","enviado"].includes(m.estado))v.push(op(m.estado==="enviado"?_("Repetir"):_("Intentar ahora"),()=>orden("reintenta",n)));if(m.mio&&["cola","espera"].includes(m.estado))v.push(op(_("Cancelar el envío"),()=>orden("cancela",n),"mal"));if(!m.mio&&difusion(m.otro))v.push(op(_("Responder a {e}",{e:m.autor}),()=>abre(m.autor)));
  hoja("",el("p","nota",[dia(m.hora)+", "+hora(m.hora),m.mio?decir(m):_("señal {n} dB",{n:db(m.snr)})].join(" · ")),...v)}
 
+/* mandar dónde se está: el GPS va afinando y se manda lo que haya al pulsar Enviar */
+let gps=null;
+function pidePos(){const i=S.otro,g=el("p","exacta","…"),t=el("p","nota",_("Buscando el GPS. Al aire libre tarda unos segundos.")),b=el("button","fuerte",_("Enviar")),d=el("div","botones");b.disabled=true;gps=null;d.append(b);b.onclick=()=>{if(gps&&orden("manda",i,`📍 ${gps.grid}`+(gps.m>50?` ±${gps.m} m`:"")))cierraHoja()};
+ hoja(_("Enviar mi posición"),g,t,el("p","nota",difusion(i)?_("Va en claro: la verá cualquiera que esté a la escucha."):_("Va para {e}, pero en claro: puede leerla cualquiera en la frecuencia.",{e:i})),d);
+ S.pos=p=>{gps=p;g.textContent=p.grid;t.textContent=_("Precisión: unos {n} m.",{n:p.m})+(p.m>100?" "+_("Espera a que mejore, o sal al aire libre."):"");b.disabled=false};orden("exacta")}
+$("hoja").addEventListener("close",()=>{if(S.pos){S.pos=null;orden("deja")}});
+
 /* ---- radio y ajustes */
-function pagina(p){S.pag=p;for(const x of["chats","gente","radio","ajustes"])$("p-"+x).hidden=x!==p;for(const b of $("pie").children)b.setAttribute("aria-selected",b.dataset.p===p);$("titulo").textContent={chats:"RadioChat",gente:_("Estaciones"),radio:_("Radio"),ajustes:_("Ajustes")}[p];$("buscar").hidden=p!=="chats";if(p==="gente")pintaGente();if(p==="ajustes")$("ahorro").hidden=!App.ahorro();pintaRadio()}
+function pagina(p){S.pag=p;for(const x of["chats","gente","radio","ajustes"])$("p-"+x).hidden=x!==p;for(const b of $("pie").children)b.setAttribute("aria-selected",b.dataset.p===p);$("titulo").textContent={chats:"RadioChat",gente:_("Estaciones"),radio:_("Radio"),ajustes:_("Ajustes")}[p];$("buscar").hidden=p!=="chats";$("ver-mapa").hidden=p!=="gente";if(p==="gente")pintaGente();if(p==="ajustes")$("ahorro").hidden=!App.ahorro();pintaRadio()}
 function pintaRadio(){const r=S.radio,e=S.estado,on=r.encendida,c=$("canal"),t=!on?_("Apagada"):r.error?_("Sin micrófono"):{tx:_("Transmitiendo"),ocupado:_("Canal ocupado"),libre:_("Canal libre")}[e.canal]||"";c.className="canal "+(on&&!r.error?e.canal:"off");c.textContent=t;$("apagada").hidden=on!==false||S.pag==="radio";
  if(S.pag!=="radio")return;$("r-estado").textContent=t;$("r-detalle").textContent=r.error?_(r.error):on?_("Sigue escuchando con la pantalla apagada."):_("No se recibe ni se transmite nada.");const b=$("r-boton");b.textContent=on?_("Apagar"):_("Encender");b.dataset.o=on?"apaga":"enciende";
  $("r-nivel").style.width=(on?Math.max(2,Math.min(100,(r.db+70)/70*100)):0)+"%";$("r-db").textContent=!on?"":r.db>-3?_("Entra demasiado fuerte: baja el volumen del walkie"):r.db<-75?_("No entra nada: revisa el cable"):_("Entrada: {n} dB",{n:r.db});
- $("r-volumen").textContent=r.volumen==null?"":_("Volumen multimedia del teléfono: {n} %.",{n:r.volumen})+" "+(r.volumen<50?_("Puede ser poco para abrir el VOX."):"");$("r-calla").hidden=e.canal!=="tx";
+ $("r-volumen").textContent=r.volumen==null?"":_("Volumen multimedia del teléfono: {n} %.",{n:r.volumen})+" "+(S.cfg.asistente==="1"&&Math.abs(r.volumen-S.cfg.volumen)>7?_("Lo ajustaste al {n} %.",{n:S.cfg.volumen}):S.cfg.asistente!=="1"&&r.volumen<50?_("Puede ser poco para abrir el VOX."):"");$("r-ajusta").hidden=r.volumen==null||Math.abs(r.volumen-S.cfg.volumen)<=7;$("r-calla").hidden=e.canal!=="tx";
  $("r-red").textContent=_("Últimas 24 horas: {a} repetidos, {b} llevados, {c} guardados.",{a:e.repite||0,b:e.lleva||0,c:e.guarda||0});
  const N={mic:_("Micrófono del teléfono"),altavoz:_("Altavoz del teléfono"),cable:_("Cable de auriculares"),usb:"USB"};
  for(const[k,l]of[["entrada",r.entradas||[]],["salida",r.salidas||[]]]){const s=$(k),v=[["",_("Automático: el cable si está puesto")],...l.map(d=>[d.clave,N[d.tipo]+(d.tipo==="usb"?": "+d.nombre:"")])],y=S.cfg[k]||"";if(y&&!v.some(x=>x[0]===y))v.push([y,_("{n} (no conectado)",{n:y.split("|")[1]})]);const f=JSON.stringify(v);if(s.dataset.f!==f){s.dataset.f=f;s.replaceChildren(...v.map(([a,b])=>new Option(b,a)))}if(document.activeElement!==s)s.value=y}}
-function pintaCfg(){for(const e of document.querySelectorAll("[data-k]"))if(e!==document.activeElement&&e.dataset.k in S.cfg){const v=S.cfg[e.dataset.k];if(e.type==="checkbox")e.checked=v==="1";else e.value=v}}
-function empieza(){if(S.cfg.nombre||$("hoja").open)return;const i=pide(_("¿Cómo se llama tu estación?"),"",x=>{if(!orden("ajusta","nombre",x))return false;orden("enciende")},_("Empezar"),_("De 3 a 9 letras y cifras, por ejemplo 30XYZ123. Es lo que ven los demás. Después se pedirá permiso para el micrófono: es por donde entra el walkie."));i.placeholder="30XYZ123";i.className="may";i.maxLength=9;$("hoja").oncancel=e=>{if(!S.cfg.nombre)e.preventDefault()}}
+function pintaCfg(){for(const e of document.querySelectorAll("[data-k]"))if((e.type==="checkbox"||e!==document.activeElement)&&e.dataset.k in S.cfg){const v=S.cfg[e.dataset.k];if(e.type==="checkbox")e.checked=v==="1";else e.value=v}}
+function empieza(){if(S.cfg.nombre||$("hoja").open)return;const i=pide(_("¿Cómo se llama tu estación?"),"",x=>{if(!orden("ajusta","nombre",x))return false;orden("enciende");Guia.abre()},_("Empezar"),_("De 3 a 9 letras y cifras, por ejemplo 30XYZ123. Es lo que ven los demás. Después se pedirá permiso para el micrófono: es por donde entra el walkie."));i.placeholder="30XYZ123";i.className="may";i.maxLength=9;$("hoja").oncancel=e=>{if(!S.cfg.nombre)e.preventDefault()}}
 
 function llega(d){switch(d.t){
  case"todo":S.cfg=d.cfg;S.ms=new Map(d.mensajes.map(m=>[m.n,m]));S.ct=new Map(d.contactos.map(c=>[c.i,c]));pintaCfg();pintaChats();if(S.pag==="gente")pintaGente();if(S.otro){pintaCab();pintaHilo()}empieza();break;
  case"cfg":S.cfg=d.cfg;pintaCfg();pintaChats();break;
- case"mensaje":{const nuevo=!S.ms.has(d.m.n);S.ms.set(d.m.n,d.m);if(S.otro===d.m.otro){pintaHilo(nuevo&&d.m.mio);leido()}pintaChats();break}
- case"contactos":S.ct=new Map(d.v.map(c=>[c.i,c]));if(S.pag==="gente")pintaGente();pintaCab();pintaChats();break;
+ case"mensaje":{const nuevo=!S.ms.has(d.m.n);S.ms.set(d.m.n,d.m);if(S.otro===d.m.otro){pintaHilo(nuevo&&d.m.mio);leido()}pintaChats();Guia.cambio();break}
+ case"contactos":S.ct=new Map(d.v.map(c=>[c.i,c]));if(S.pag==="gente")pintaGente();pintaCab();pintaChats();Mapa.actualiza(enMapa());Guia.cambio();break;
  case"estado":S.estado=d;pintaRadio();break;
- case"radio":S.radio=d;pintaRadio();break;
+ case"radio":S.radio=d;pintaRadio();Guia.radio(d);break;
+ case"posicion":S.pos?.(d);break;
  case"zona":orden("ajusta","zona",d.zona);tostada(_("Tu zona es {z}",{z:d.zona}));break;
  case"error":aviso(d)}}
 $("pie").onclick=e=>{const p=e.target.closest("button")?.dataset.p;if(p)pagina(p)};
 $("chats").onclick=$("gente").onclick=e=>{const i=e.target.closest(".fila")?.dataset.i;if(!i)return;if(S.pag==="gente"&&e.target.closest(".av"))ficha(i);else abre(i)};
-$("nuevo").onclick=()=>eligeDestino();$("buscar").onclick=()=>{$("filtro").hidden=!$("filtro").hidden;if($("filtro").hidden){$("filtro").value="";pintaChats()}else{$("p-chats").scrollTop=0;$("filtro").focus()}};$("filtro").oninput=pintaChats;$("canal").onclick=()=>pagina("radio");
-$("atras").onclick=cierraChat;$("c-menu").onclick=$("c-av").onclick=()=>ficha(S.otro);$("hilo").onclick=e=>{const m=e.target.closest(".m");if(m&&!getSelection().toString())menuMensaje(+m.dataset.n)};
+$("ver-mapa").onclick=()=>mapa();$("elige-mapa").onclick=()=>mapa({elige:ponZona});$("pos").onclick=pidePos;$("nuevo").onclick=()=>eligeDestino();$("buscar").onclick=()=>{$("filtro").hidden=!$("filtro").hidden;if($("filtro").hidden){$("filtro").value="";pintaChats()}else{$("p-chats").scrollTop=0;$("filtro").focus()}};$("filtro").oninput=pintaChats;$("canal").onclick=()=>pagina("radio");
+$("atras").onclick=cierraChat;$("c-menu").onclick=$("c-av").onclick=()=>ficha(S.otro);$("hilo").onclick=e=>{const m=e.target.closest(".m");if(e.target.closest(".pos"))return verPos(S.ms.get(+m.dataset.n));if(m&&!getSelection().toString())menuMensaje(+m.dataset.n)};
 $("texto").oninput=mide;$("texto").onfocus=()=>setTimeout(()=>$("hilo").scrollTop=1e9,250);$("enviar").onpointerdown=e=>e.preventDefault();
 $("escribe").onsubmit=e=>{e.preventDefault();const t=$("texto").value.trim();if(t&&orden("manda",S.otro,t)){$("texto").value="";S.borrador[S.otro]="";mide();if(S.radio.encendida===false)tostada(_("Saldrá cuando enciendas la radio"))}};
-document.addEventListener("click",e=>{const b=e.target.closest("[data-o]");if(b)orden(b.dataset.o)});
-document.addEventListener("change",e=>{const k=e.target.dataset?.k;if(!k)return;const pon=()=>{if(!orden("ajusta",k,e.target.type==="checkbox"?+e.target.checked:e.target.value))setTimeout(()=>{e.target.blur();pintaCfg()})};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-o]");if(b)orden(b.dataset.o);if(e.target.closest("[data-guia]"))Guia.abre()});
+document.addEventListener("change",e=>{const k=e.target.dataset?.k;if(!k)return;if(k==="seguir"&&e.target.checked){e.target.checked=false;return void orden("seguir")}if(k==="zona")dejaSeguir();const pon=()=>{if(!orden("ajusta",k,e.target.type==="checkbox"?+e.target.checked:e.target.value))setTimeout(()=>{e.target.blur();pintaCfg()})};
  if(k==="repetidor"&&e.target.checked){e.target.checked=false;confirma(_("El modo repetidor transmite solo todo lo que oye. ¿Lo activas?"),_("Activar"),()=>{e.target.checked=true;pon()})}else pon()});
 $("hoja").onclick=e=>{if(e.target===$("hoja")&&S.cfg.nombre)cierraHoja()};
 $("version").textContent="RadioChat "+App.version();setInterval(()=>{pintaCab();if(S.pag==="gente")pintaGente()},30000);pagina("chats");orden("lista");

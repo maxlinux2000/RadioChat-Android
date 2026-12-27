@@ -18,27 +18,38 @@ import android.provider.Settings;
 import android.util.Log;
 import android.view.View;
 import android.view.WindowInsets;
+import android.webkit.ConsoleMessage;
 import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.LinearLayout;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.zip.GZIPInputStream;
 import org.json.JSONObject;
 import org.radiochat.android.nucleo.Aviso;
 import org.radiochat.android.nucleo.Estacion;
+import org.radiochat.android.nucleo.Grid;
 
 /** La pantalla: una página propia (assets/web) que habla con la estación. No carga nada de Internet: la app ni siquiera tiene permiso. */
 public final class MainActivity extends Activity implements RadioChat.Pantalla {
     private static final String PAGINA = "file:///android_asset/web/index.html";
-    private static final int MICRO = 1, LUGAR = 2;
+    private static final int MICRO = 1, LUGAR = 2, SEGUIR = 3, EXACTA = 4;
     private RadioChat app;
     private WebView web;
     private boolean lista, visible;
+    private volatile int cada = 300;                // ms entre medidas del nivel; el asistente las quiere más seguidas
     private volatile String abierta = "";
     private String porAbrir = "";
+    private boolean preguntada;                     // si se ha pedido ya la ubicación exacta
 
     @Override
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
@@ -61,6 +72,27 @@ public final class MainActivity extends Activity implements RadioChat.Pantalla {
                 if ("https".equals(r.getUrl().getScheme())) startActivity(new Intent(Intent.ACTION_VIEW, r.getUrl()));      // en el navegador
                 return true;
             }
+
+            /** Los datos del mapa van comprimidos dentro de la app. La dirección es inventada: nunca sale del teléfono. */
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+                if (!"radiochat.local".equals(r.getUrl().getHost())) return null;
+                Map<String, String> h = new HashMap<>();
+                h.put("Access-Control-Allow-Origin", "*");
+                try {
+                    return new WebResourceResponse("application/octet-stream", null, 200, "OK", h, new GZIPInputStream(getAssets().open("mapa/" + r.getUrl().getLastPathSegment() + ".z"), 65536));
+                } catch (IOException e) {
+                    Log.e("RadioChat", "mapa", e);
+                    return new WebResourceResponse("text/plain", "utf-8", 404, "Not found", h, new ByteArrayInputStream(new byte[0]));
+                }
+            }
+        });
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onConsoleMessage(ConsoleMessage m) {
+                Log.println(m.messageLevel() == ConsoleMessage.MessageLevel.ERROR ? Log.ERROR : Log.INFO, "RadioChat", "página: " + m.message() + " (" + m.sourceId() + ":" + m.lineNumber() + ")");
+                return true;
+            }
         });
         LinearLayout raiz = new LinearLayout(this);
         raiz.setOrientation(LinearLayout.VERTICAL);
@@ -79,6 +111,7 @@ public final class MainActivity extends Activity implements RadioChat.Pantalla {
             });
         }
         setContentView(raiz);
+        setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);      // los botones del móvil cambian el volumen con que se transmite
         web.loadUrl(PAGINA);
         web.requestFocus();
         mira(getIntent());
@@ -91,6 +124,8 @@ public final class MainActivity extends Activity implements RadioChat.Pantalla {
     private void mira(Intent i) {
         String o = i.getStringExtra(Avisos.OTRO), t = Intent.ACTION_SEND.equals(i.getAction()) ? i.getStringExtra(Intent.EXTRA_TEXT) : null;
         if (t != null) porAbrir = "comparte(" + JSONObject.quote(t) + ")";
+        else if ("mapa".equals(i.getStringExtra("ver"))) porAbrir = "mapa()";
+        else if ("guia".equals(i.getStringExtra("ver"))) porAbrir = "Guia.abre()";
         else if (o != null && !o.isEmpty()) porAbrir = "abre(" + JSONObject.quote(o) + ")";
         abrePendiente();
     }
@@ -118,6 +153,9 @@ public final class MainActivity extends Activity implements RadioChat.Pantalla {
     protected void onStop() {
         visible = false;
         app.principal.removeCallbacks(nivel);
+        app.posicion.deja();
+        app.estacion.pausa(false);                  // que nadie se quede en pausa por salir a medias del asistente
+        cada = 300;
         super.onStop();
     }
 
@@ -131,7 +169,7 @@ public final class MainActivity extends Activity implements RadioChat.Pantalla {
     private final Runnable nivel = new Runnable() {
         @Override public void run() {
             cambio(app.audio.json());
-            app.principal.postDelayed(this, 300);
+            app.principal.postDelayed(this, cada);
         }
     };
 
@@ -164,12 +202,17 @@ public final class MainActivity extends Activity implements RadioChat.Pantalla {
                 cambio(new Aviso("Sin permiso para el micrófono no se puede recibir").json());
                 if (!shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)) startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
             }
-        } else if (que == LUGAR && tiene(Manifest.permission.ACCESS_COARSE_LOCATION)) lugar();
+        } else if (!Posicion.permitida(this)) {
+            cambio(new Aviso("Sin permiso para la ubicación no se puede saber dónde estás").json());
+            if (que == EXACTA) web.evaluateJavascript("cierraHoja()", null);
+        } else if (que == LUGAR) lugar();
+        else if (que == SEGUIR) sigue();
+        else if (que == EXACTA) exacta();
     }
 
     @SuppressLint("MissingPermission")
     private void lugar() {
-        if (!tiene(Manifest.permission.ACCESS_COARSE_LOCATION)) { requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION}, LUGAR); return; }
+        if (!Posicion.permitida(this)) { pideLugar(LUGAR); return; }
         LocationManager g = (LocationManager) getSystemService(LOCATION_SERVICE);
         String con = null;
         Location l = null;
@@ -187,9 +230,34 @@ public final class MainActivity extends Activity implements RadioChat.Pantalla {
 
     private void zona(Location l) {
         if (l == null) { cambio(new Aviso("No se sabe dónde estás. Activa la ubicación del teléfono y prueba otra vez").json()); return; }
-        double x = l.getLongitude() + 180, y = l.getLatitude() + 90;
-        cambio("{\"t\":\"zona\",\"zona\":\"" + (char) ('A' + (int) (x / 20)) + (char) ('A' + (int) (y / 10)) + (int) (x % 20 / 2) + (int) (y % 10)
-                + (char) ('A' + (int) (x % 2 * 12)) + (char) ('A' + (int) (y % 1 * 24)) + "\"}");
+        cambio("{\"t\":\"zona\",\"zona\":\"" + Grid.de(l.getLatitude(), l.getLongitude(), 6) + "\"}");
+    }
+
+    private void pideLugar(int para) {
+        requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, para);
+    }
+
+    /** Seguir la zona mientras se viaja. */
+    private void sigue() {
+        if (!Posicion.permitida(this)) { pideLugar(SEGUIR); return; }
+        app.estacion.ajusta("seguir", "1");
+        renueva();
+        lugar();                                    // la de ahora, sin esperar al primer movimiento
+    }
+
+    /** El servicio tiene que volver a decir qué usa: el micrófono, y la ubicación si toca. */
+    private void renueva() { if (app.audio.encendida()) ServicioRadio.enciende(this); }
+
+    /** Posición exacta, para mandarla. Va afinando hasta que la página dice que pare. */
+    private void exacta() {
+        if (!tiene(Manifest.permission.ACCESS_FINE_LOCATION) && !preguntada) { preguntada = true; pideLugar(EXACTA); return; }
+        if (!Posicion.permitida(this)) { pideLugar(EXACTA); return; }
+        try {
+            app.posicion.exacta((g, m) -> cambio("{\"t\":\"posicion\",\"grid\":\"" + g + "\",\"m\":" + m + "}"));
+        } catch (Aviso e) {
+            cambio(e.json());
+            web.evaluateJavascript("cierraHoja()", null);
+        }
     }
 
     // ---------------------------------------------------------------- órdenes de la página
@@ -212,14 +280,24 @@ public final class MainActivity extends Activity implements RadioChat.Pantalla {
                     case "ajusta":
                         e.ajusta(a, b);
                         if (a.equals("entrada") || a.equals("salida")) app.audio.reabre();
-                        if (a.equals("repetidor") && app.audio.encendida()) runOnUiThread(() -> ServicioRadio.enciende(MainActivity.this));      // renueva el aviso fijo
+                        if (a.equals("repetidor") || a.equals("seguir")) runOnUiThread(MainActivity.this::renueva);
                         break;
                     case "anuncia": radio(); e.anunciate(); break;
                     case "prueba": radio(); app.audio.prueba(); break;
                     case "calla": e.calla(); app.audio.calla(); break;
                     case "enciende": runOnUiThread(MainActivity.this::enciende); break;
                     case "apaga": getPreferences(MODE_PRIVATE).edit().putBoolean("encendida", false).apply(); ServicioRadio.apaga(app); break;
-                    case "volumen": app.audio.volumen(); break;
+                    case "volumen": app.audio.volumen(Integer.parseInt(a.isEmpty() ? vol(e) : a)); break;
+                    case "tono": radio(); app.audio.tono(Integer.parseInt(a) / 100.0, Math.min(5000, Integer.parseInt(b))); break;
+                    case "pausa": e.pausa(a.equals("1")); break;
+                    case "rapido": cada = a.equals("1") ? 100 : 300; break;
+                    case "seguir": runOnUiThread(MainActivity.this::sigue); break;
+                    case "exacta": runOnUiThread(MainActivity.this::exacta); break;
+                    case "deja": runOnUiThread(app.posicion::deja); break;
+                    case "geo":
+                        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("geo:" + a + "?q=" + a + "(" + Uri.encode(b) + ")"))); }
+                        catch (android.content.ActivityNotFoundException x) { throw new Aviso("No hay ninguna app de mapas instalada"); }
+                        break;
                     case "lugar": runOnUiThread(MainActivity.this::lugar); break;
                     case "copia": ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("RadioChat", a)); break;
                     case "bateria": startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); break;
@@ -234,6 +312,7 @@ public final class MainActivity extends Activity implements RadioChat.Pantalla {
             }
         }
 
+        private String vol(Estacion e) { return e.valor("volumen").isEmpty() ? "80" : e.valor("volumen"); }
         private void radio() { if (!app.audio.encendida()) throw new Aviso("La radio está apagada"); }
 
         @JavascriptInterface public String idioma() { return getResources().getConfiguration().getLocales().get(0).getLanguage().toLowerCase(Locale.ROOT); }

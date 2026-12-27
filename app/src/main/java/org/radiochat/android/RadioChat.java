@@ -20,6 +20,7 @@ public final class RadioChat extends Application implements Estacion.Oyente {
     final Handler principal = new Handler(Looper.getMainLooper());
     Estacion estacion;
     AudioRadio audio;
+    Posicion posicion;
     Pantalla pantalla;
 
     static RadioChat app() { return app; }
@@ -31,6 +32,7 @@ public final class RadioChat extends Application implements Estacion.Oyente {
         audio = new AudioRadio(this);
         estacion = new Estacion(new BaseDatos(this), audio, this, new SecureRandom());
         audio.estacion = estacion;
+        posicion = new Posicion(this);
         Avisos.canales(this);
     }
 

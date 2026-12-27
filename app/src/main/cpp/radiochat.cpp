@@ -26,7 +26,7 @@ JAVA(void, borra)(JNIEnv *, jclass, jlong r) { delete reinterpret_cast<Receptor 
 // 1: empieza una ráfaga; 2: mensaje completo; 3: ilegible; 0: nada
 JAVA(jint, oye)(JNIEnv *env, jclass, jlong p, jshortArray x, jint n) {
 	Receptor *r = reinterpret_cast<Receptor *>(p);
-	static thread_local int16_t trozo[1440 * RX / 8000 / 8];
+	int16_t trozo[1440 * RX / 8000 / 8];
 	if (n > (jint)(sizeof(trozo) / 2) || env->GetArrayLength(x) < n)
 		return 0;
 	env->GetShortArrayRegion(x, 0, n, trozo);

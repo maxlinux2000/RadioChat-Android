@@ -34,7 +34,7 @@ final class AudioRadio implements Aire {
     private volatile Thread hilo;
     private volatile boolean emitiendo, corta, reabre;
     private volatile String error = "";
-    private volatile int db = -100;
+    private volatile int db = -100, pico = -200;     // el de ahora, y el mayor desde la última vez que se miró
     private final Escucha escucha = new Escucha();
     private final Modem modem = new Modem();
 
@@ -107,6 +107,7 @@ final class AudioRadio implements Aire {
                         short[] y = escucha.baja(x, n);
                         modem.alimenta(y, n / 4, estacion::oido);
                         db = escucha.db();
+                        pico = Math.max(pico, db);
                     }
                 }
                 long t = SystemClock.elapsedRealtime();
@@ -130,12 +131,14 @@ final class AudioRadio implements Aire {
         suena(() -> Modem.modula(linea, nombre, previo, nivel));
     }
 
-    /** Dos segundos de tono, para ajustar el volumen y ver si salta el VOX. */
-    void prueba() {
+    /** Dos segundos de tono, para ver si salta el VOX. */
+    void prueba() { tono(estacion.nivel(), 2000); }
+
+    /** Para el asistente de volúmenes, que prueba varios niveles. */
+    void tono(double nivel, int ms) {
         if (emitiendo) return;
-        double nivel = estacion.nivel();
         suena(() -> {
-            short[] x = new short[FS * 2];
+            short[] x = new short[FS / 1000 * ms];
             for (int i = 0; i < x.length; i++) x[i] = (short) (32767 * nivel * Math.min(1, Math.min(i, x.length - 1 - i) / 480.0) * Math.sin(2 * Math.PI * 1500 * i / FS));
             return x;
         });
@@ -204,10 +207,16 @@ final class AudioRadio implements Aire {
         return a;
     }
 
+    private int toma() {
+        int p = pico;
+        pico = -200;
+        return p > -200 ? p : db;
+    }
+
     String json() {
         try {
             AudioDeviceInfo e = elige(AudioManager.GET_DEVICES_INPUTS, estacion.valor("entrada")), s = elige(AudioManager.GET_DEVICES_OUTPUTS, estacion.valor("salida"));
-            return new JSONObject().put("t", "radio").put("encendida", encendida()).put("error", error).put("db", db)
+            return new JSONObject().put("t", "radio").put("encendida", encendida()).put("error", error).put("db", toma())
                     .put("volumen", Math.round(100f * gestor.getStreamVolume(AudioManager.STREAM_MUSIC) / gestor.getStreamMaxVolume(AudioManager.STREAM_MUSIC)))
                     .put("cable", e != null && s != null && !tipo(e).equals("mic") && !tipo(s).equals("altavoz"))
                     .put("entradas", lista(AudioManager.GET_DEVICES_INPUTS)).put("salidas", lista(AudioManager.GET_DEVICES_OUTPUTS)).toString();
@@ -217,8 +226,8 @@ final class AudioRadio implements Aire {
     }
 
     /** El de multimedia, que es por el que se transmite. */
-    void volumen() {
-        gestor.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(gestor.getStreamMaxVolume(AudioManager.STREAM_MUSIC) * 0.8f), AudioManager.FLAG_SHOW_UI);
+    void volumen(int tanto) {
+        gestor.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(gestor.getStreamMaxVolume(AudioManager.STREAM_MUSIC) * tanto / 100f), AudioManager.FLAG_SHOW_UI);
     }
 
     /** Transmite y se oye a sí mismo, sin sonido: ¿está bien el módem en este teléfono? */

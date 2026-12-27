@@ -21,7 +21,9 @@ public final class ServicioRadio extends Service {
     @Override
     public int onStartCommand(Intent i, int marcas, int id) {
         try {
-            if (Build.VERSION.SDK_INT >= 30) startForeground(Avisos.FIJO, Avisos.fijo(this), ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
+            // «location» solo si se sigue la posición: sin ella Android no la da con la pantalla apagada
+            int tipo = ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE | (RadioChat.app().posicion.toca() ? ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION : 0);
+            if (Build.VERSION.SDK_INT >= 30) startForeground(Avisos.FIJO, Avisos.fijo(this), tipo);
             else startForeground(Avisos.FIJO, Avisos.fijo(this));
         } catch (RuntimeException e) {
             Log.e("RadioChat", "no se puede escuchar en segundo plano", e);
@@ -34,12 +36,14 @@ public final class ServicioRadio extends Service {
             despierto.acquire();
         }
         RadioChat.app().audio.enciende();
+        RadioChat.app().posicion.sigue(RadioChat.app().posicion.toca());
         return START_NOT_STICKY;
     }
 
     @Override
     public void onDestroy() {
         RadioChat.app().audio.apaga();
+        RadioChat.app().posicion.sigue(false);
         if (despierto != null) despierto.release();
         super.onDestroy();
     }

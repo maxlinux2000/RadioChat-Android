@@ -6,10 +6,13 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <!-- Solo si se pulsa «Usar mi ubicación», para calcular la zona -->
+    <!-- Solo se piden al usar la ubicación, seguir la posición o mandarla. Nunca se consultan sin que se active -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-feature android:name="android.hardware.microphone" />
     <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
 
     <application
         android:name=".RadioChat"
@@ -34,7 +37,7 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
-        <service android:name=".ServicioRadio" android:exported="false" android:foregroundServiceType="microphone" />
+        <service android:name=".ServicioRadio" android:exported="false" android:foregroundServiceType="microphone|location" />
         <receiver android:name=".Contestador" android:exported="false" />
     </application>
 </manifest>

@@ -20,6 +20,9 @@ Scrivi, e il telefono trasmette il testo dal tuo walkie-talkie come un suono di 
 - **Rete:** i messaggi passano di stazione in stazione. In **modo ripetitore**, un telefono con il suo walkie-talkie in un posto alto serve tutti.
 - **Continua ad ascoltare** a schermo spento, avvisa e permette di rispondere dalla notifica.
 - Compatibile con RadioChat per computer e con l'app [Rattlegram](https://github.com/aicodix/rattlegram) originale, che non conferma.
+- **La tua posizione** con un tocco, inviata come localizzatore di 10 caratteri (`IN80DK50NA`), circa 20 × 30 m. Può anche **seguire la tua zona**
+  mentre viaggi.
+- **Mappa** del mondo senza connessione, con le stazioni, le distanze e la griglia delle zone.
 - Senza pubblicità, senza account e senza permesso Internet. Cinque lingue, tema chiaro e scuro.
 
 > **Tutto viaggia in chiaro** e l'app **trasmette da sola** (si annuncia, conferma e inoltra). In PMR446 molti Paesi non ammettono dati, né stazioni fisse o ripetitori. Controlla le tue norme, soprattutto prima di lasciare un ripetitore in funzione.
@@ -29,7 +32,7 @@ Scrivi, e il telefono trasmette il testo dal tuo walkie-talkie come un suono di 
 2. Dai un nome alla tua stazione e accetta il permesso per il microfono: è da lì che entra il walkie-talkie.
 3. Metti il walkie-talkie in **VOX**, sensibilità alta, senza roger beep.
 4. Unisci telefono e walkie-talkie con un cavo audio, o avvicinali: altoparlante contro microfono.
-5. In **Radio**, premi «Trasmetti 2 s di tono». Il walkie-talkie deve andare in trasmissione. Se no, alza il volume.
+5. Segui la **procedura guidata volumi**: misura ciò che entra, trova il volume che fa scattare il VOX e lo prova con un'altra stazione. Puoi ripeterla da **Impostazioni** o **Radio**.
 
 Per provare senza walkie-talkie bastano due telefoni vicini, con l'altoparlante.
 
@@ -48,3 +51,4 @@ Un vecchio telefono, collegato alla corrente, con il suo walkie-talkie in un pos
 
 ## Stato e licenza
 Versione sperimentale, provata in simulazione. [GPL-3.0](LICENSE). Il modem è di [Rattlegram](https://github.com/aicodix/rattlegram), di Ahmet Inan, con la sua licenza in `app/src/main/cpp/rattlegram/LICENSE`.
+Mappa: Natural Earth e [GeoNames](https://www.geonames.org) (CC BY 4.0).

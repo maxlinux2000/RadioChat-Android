@@ -20,6 +20,9 @@ Du schreibst, und das Telefon sendet den Text als Ton von einer Sekunde über de
 - **Netz:** Nachrichten wandern von Station zu Station. Im **Relaisbetrieb** dient ein Telefon mit Funkgerät an einem hohen Ort allen.
 - **Hört weiter zu** bei ausgeschaltetem Bildschirm, benachrichtigt und lässt dich direkt antworten.
 - Versteht sich mit RadioChat für Computer und mit der ursprünglichen App [Rattlegram](https://github.com/aicodix/rattlegram), die nicht bestätigt.
+- **Deine Position** mit einem Tipp, gesendet als 10-stelliger Locator (`IN80DK50NA`), etwa 20 × 30 m. Der Locator kann dir unterwegs auch
+  **folgen**.
+- **Weltkarte** ohne Internet, mit Stationen, Entfernungen und Locator-Gitter.
 - Keine Werbung, kein Konto, keine Internetberechtigung. Fünf Sprachen, helles und dunkles Design.
 
 > **Alles wird unverschlüsselt gesendet**, und die App **sendet von selbst** (sie kündigt sich an, bestätigt und leitet weiter). Auf PMR446 sind in vielen Ländern weder Daten noch Feststationen oder Relais erlaubt. Prüfe die Vorschriften, besonders bevor du ein Relais laufen lässt.
@@ -29,7 +32,7 @@ Du schreibst, und das Telefon sendet den Text als Ton von einer Sekunde über de
 2. Gib deiner Station einen Namen und erlaube das Mikrofon: Darüber kommt das Funkgerät herein.
 3. Stelle das Funkgerät auf **VOX**, hohe Empfindlichkeit, ohne Roger-Beep.
 4. Verbinde Telefon und Funkgerät mit einem Audiokabel oder halte sie nah zusammen: Lautsprecher an Mikrofon.
-5. Tippe unter **Radio** auf „2 s Ton senden“. Das Funkgerät muss auf Senden gehen. Wenn nicht, mach lauter.
+5. Folge dem **Lautstärke-Assistenten**: Er misst den Eingang, sucht die Lautstärke, die VOX auslöst, und testet mit einer anderen Station. Wiederholen kannst du ihn unter **Einstellungen** oder **Radio**.
 
 Zum Ausprobieren ohne Funkgeräte genügen zwei Telefone nebeneinander, über den Lautsprecher.
 
@@ -48,3 +51,4 @@ Ein altes Telefon am Strom, mit Funkgerät an einem hohen Ort. Einschalten unter
 
 ## Stand und Lizenz
 Experimentell, in der Simulation getestet. [GPL-3.0](LICENSE). Das Modem stammt von [Rattlegram](https://github.com/aicodix/rattlegram), von Ahmet Inan, mit eigener Lizenz in `app/src/main/cpp/rattlegram/LICENSE`.
+Karte: Natural Earth und [GeoNames](https://www.geonames.org) (CC BY 4.0).
