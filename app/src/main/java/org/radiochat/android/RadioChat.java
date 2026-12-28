@@ -52,7 +52,7 @@ public final class RadioChat extends Application implements Estacion.Oyente {
 
     @Override
     public void cambio(String json) {
-        if (json.startsWith("{\"t\":\"cfg\"")) principal.post(() -> { if (audio.encendida()) Avisos.renueva(this); });      // «repitiendo» o no
+        if (json.startsWith("{\"t\":\"cfg\"")) principal.post(() -> { Avisos.canales(this); if (audio.encendida()) Avisos.renueva(this); });      // «repitiendo» o no
         principal.post(() -> { if (pantalla != null) pantalla.cambio(json); });
     }
 

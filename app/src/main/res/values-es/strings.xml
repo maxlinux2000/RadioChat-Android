@@ -10,9 +10,8 @@
     <string name="mensaje">Mensaje</string>
     <string name="todos">Todos</string>
     <string name="tu">Tú</string>
-    <string name="escanea">Apunta al código QR que enseña RadioChat en el ordenador</string>
+    <string name="escanea">Apunta al código QR</string>
     <string name="sin_camara">No se puede abrir la cámara</string>
-    <string name="otro_qr">Ese código no es de RadioChat</string>
     <string name="toca">La radio está apagada</string>
     <string name="toca_texto">El móvil se ha reiniciado. Toca para encenderla</string>
 </resources>

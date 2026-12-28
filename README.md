@@ -23,6 +23,9 @@ reciben, lo confirman y lo llevan a quien no os oye directamente.
 - Se entiende con RadioChat para ordenador (0.12.0 o posterior) y con la app [Rattlegram](https://github.com/aicodix/rattlegram) original, que no confirma.
 - **Tu posición** en un toque: se manda como un localizador de 10 caracteres (`IN80DK50NA`), que son unos 20 × 30 m. Y puede **seguir tu zona**
   mientras viajas.
+- **Mensajes largos** en partes, como los SMS; **mis notas**, que nunca se transmiten; **buscador** en cada conversación; **copia de seguridad**, que se abre
+  también en el ordenador; y lector de **cualquier QR**.
+- **Avisos del tiempo:** pide por radio los avisos oficiales de AEMET para donde estás. Contesta el RadioChat de un ordenador con mcp-meteo.
 - **Mapa** del mundo sin conexión, con las estaciones, sus distancias y la cuadrícula de zonas.
 - Sin anuncios, sin cuentas y sin permiso de Internet. Cinco idiomas, tema claro y oscuro.
 
@@ -30,7 +33,7 @@ reciben, lo confirman y lo llevan a quien no os oye directamente.
 > fijas o repetidores. Consulta tu normativa antes de usarla, sobre todo antes de dejar un repetidor funcionando.
 
 ## Empezar
-1. Instala el APK (Android 8 o posterior). El teléfono pedirá permiso para instalar apps de esa procedencia.
+1. Instala el APK (Android 6 o posterior). En Android 5 no funciona. En Android 6 y 7 puede pedir una vez que actualices «Android System WebView» o Chrome, con Internet. El teléfono pedirá permiso para instalar apps de esa procedencia.
 2. Ponle un nombre a tu estación y acepta el permiso del micrófono: es por donde entra el walkie.
 3. Pon el walkie en **VOX**, con sensibilidad alta y sin roger beep.
 4. Une el teléfono y el walkie con un cable de audio, o acércalos: altavoz con micrófono.
@@ -54,6 +57,9 @@ Para **que arranque solo** al encender el móvil: *Ajustes → Arrancar con el m
 sobre otras apps» o usarla como pantalla de inicio, que es lo más seguro en un móvil dedicado. Pruébalo reiniciando antes de dejarlo en el monte: cada marca pone
 sus trabas. Si se queda sin batería, casi ningún móvil se enciende solo al volver la corriente.
 
+**Brújula.** Si alguien te manda un punto o su posición, ábrelo en el chat y elige la brújula: una flecha dice hacia dónde ir y cuánto falta, en línea recta. No calcula caminos. El imán del altavoz
+del walkie la desvía: sepáralos.
+
 **Mando a distancia** (*Radio → Mando a distancia*): apaga, enciende y pregunta por radio cómo está el repetidor y cuánta batería le queda. RadioChat para ordenador crea la
 clave y enseña un QR; escanéalo con el móvil del repetidor y con el que vaya a mandar. Las órdenes van en claro, con un código que solo vale una vez.
 
@@ -61,7 +67,7 @@ clave y enseña un QR; escanéalo con el móvil del repetidor y con el que vaya 
 `bash empaqueta/compila.sh`, con un JDK 17 o posterior y el SDK de Android. En GitHub lo hace `.github/workflows/apk.yml`, que además lo prueba en
 un emulador. Para que cada versión se instale encima de la anterior necesitas tu propia firma: `bash empaqueta/crea_firma.sh`.
 ```
-git tag v0.5.1 && git push origin v0.5.1
+git tag v0.9.0 && git push origin v0.9.0
 ```
 
 ## Por dentro

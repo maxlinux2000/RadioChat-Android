@@ -22,13 +22,16 @@ Du schreibst, und das Telefon sendet den Text als Ton von einer Sekunde über de
 - Versteht sich mit RadioChat für Computer und mit der ursprünglichen App [Rattlegram](https://github.com/aicodix/rattlegram), die nicht bestätigt.
 - **Deine Position** mit einem Tipp, gesendet als 10-stelliger Locator (`IN80DK50NA`), etwa 20 × 30 m. Der Locator kann dir unterwegs auch
   **folgen**.
+- **Lange Nachrichten** in Teilen, wie SMS; **meine Notizen**, die nie gesendet werden; **Suche** in jeder Unterhaltung; **Sicherung**, auch am Computer
+  lesbar; und Leser für **jeden QR-Code**.
+- **Wetterwarnungen:** Frag über Funk die amtlichen AEMET-Warnungen (Spanien) für deinen Standort ab. Ein Computer mit RadioChat und mcp-meteo antwortet.
 - **Weltkarte** ohne Internet, mit Stationen, Entfernungen und Locator-Gitter.
 - Keine Werbung, kein Konto, keine Internetberechtigung. Fünf Sprachen, helles und dunkles Design.
 
 > **Alles wird unverschlüsselt gesendet**, und die App **sendet von selbst** (sie kündigt sich an, bestätigt und leitet weiter). Auf PMR446 sind in vielen Ländern weder Daten noch Feststationen oder Relais erlaubt. Prüfe die Vorschriften, besonders bevor du ein Relais laufen lässt.
 
 ## Loslegen
-1. Installiere die APK (Android 8 oder neuer). Das Telefon fragt nach der Erlaubnis, Apps aus dieser Quelle zu installieren.
+1. Installiere die APK (Android 6 oder neuer). Unter Android 6 und 7 kann einmalig ein Update von „Android System WebView“ oder Chrome nötig sein, mit Internet. Das Telefon fragt nach der Erlaubnis, Apps aus dieser Quelle zu installieren.
 2. Gib deiner Station einen Namen und erlaube das Mikrofon: Darüber kommt das Funkgerät herein.
 3. Stelle das Funkgerät auf **VOX**, hohe Empfindlichkeit, ohne Roger-Beep.
 4. Verbinde Telefon und Funkgerät mit einem Audiokabel oder halte sie nah zusammen: Lautsprecher an Mikrofon.
@@ -47,6 +50,8 @@ Zum Ausprobieren ohne Funkgeräte genügen zwei Telefone nebeneinander, über de
 Ein altes Telefon am Strom, mit Funkgerät an einem hohen Ort. Einschalten unter **Radio → Relaisbetrieb**. Es wiederholt einmal, was es für alle und für Gruppen hört, befördert adressierte Nachrichten und bewahrt die für Abwesende bis zu 72 Stunden auf. Eins pro Gebiet genügt.
 
 Damit er beim Einschalten des Handys **von selbst startet**: *Einstellungen → Mit dem Handy starten*. Das Handy darf weder PIN noch Muster haben, und die App braucht die Berechtigung „Über anderen Apps einblenden“ oder muss der Startbildschirm sein, was bei einem eigenen Handy am sichersten ist. Teste es mit einem Neustart, bevor du es auf dem Berg lässt: Jede Marke hat eigene Hürden. Ist der Akku leer, schaltet sich kaum ein Handy von selbst ein, wenn der Strom zurückkommt.
+
+**Kompass.** Schickt dir jemand einen Punkt oder seine Position, öffne sie im Chat und wähle den Kompass: Ein Pfeil zeigt Richtung und Entfernung in Luftlinie. Routen berechnet er nicht. Der Lautsprechermagnet des Funkgeräts lenkt ihn ab: Halte beide auseinander.
 
 **Fernsteuerung** (*Radio → Fernsteuerung*): Repeater per Funk aus- und einschalten, Zustand und Akkustand abfragen. RadioChat für Computer erstellt den Schlüssel und zeigt einen QR-Code; scanne ihn mit dem Repeater-Handy und mit dem, das steuern soll. Befehle gehen im Klartext, mit einem Code, der nur einmal gilt.
 

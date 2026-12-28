@@ -87,6 +87,13 @@ final class BaseDatos extends SQLiteOpenHelper implements Almacen {
         pon("ajustes", v);
     }
 
+    @Override
+    public void lote(Runnable r) {
+        SQLiteDatabase d = getWritableDatabase();
+        d.beginTransaction();
+        try { r.run(); d.setTransactionSuccessful(); } finally { d.endTransaction(); }
+    }
+
     private void pon(String tabla, ContentValues v) { getWritableDatabase().insertWithOnConflict(tabla, null, v, SQLiteDatabase.CONFLICT_REPLACE); }
 
     @Override

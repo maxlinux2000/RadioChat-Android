@@ -21,7 +21,7 @@ import android.widget.TextView;
 import java.util.List;
 import org.radiochat.android.nucleo.LectorQR;
 
-/** Lee con la cámara el QR que enseña otro RadioChat. No guarda ni manda ninguna imagen. */
+/** Lee con la cámara un QR: el que enseña otro RadioChat o cualquier otro. No guarda ni manda ninguna imagen. */
 @SuppressWarnings("deprecation")                    // la API antigua de la cámara: basta para esto y es mucho más corta
 public final class Escaner extends Activity implements SurfaceHolder.Callback, Camera.PreviewCallback {
     private SurfaceView vista;
@@ -40,7 +40,7 @@ public final class Escaner extends Activity implements SurfaceHolder.Callback, C
         vista = new SurfaceView(this);
         vista.getHolder().addCallback(this);
         texto = new TextView(this);
-        texto.setText(R.string.escanea);
+        texto.setText(Avisos.hablado(this).getString(R.string.escanea));
         texto.setTextColor(Color.WHITE);
         texto.setTextSize(17);
         texto.setGravity(Gravity.CENTER);
@@ -109,7 +109,7 @@ public final class Escaner extends Activity implements SurfaceHolder.Callback, C
         } catch (Exception e) {
             Log.e("RadioChat", "cámara", e);
             cierra();
-            texto.setText(R.string.sin_camara);
+            texto.setText(Avisos.hablado(this).getString(R.string.sin_camara));
         }
     }
 
@@ -128,7 +128,7 @@ public final class Escaner extends Activity implements SurfaceHolder.Callback, C
             String s = LectorQR.lee(d, t.width, t.height);
             runOnUiThread(() -> {
                 if (s != null && s.startsWith("radiochat://")) { setResult(RESULT_OK, new Intent().setData(Uri.parse(s))); finish(); return; }
-                if (s != null) texto.setText(R.string.otro_qr);
+                if (s != null) { setResult(RESULT_OK, new Intent().putExtra("texto", s)); finish(); return; }      // la página lo enseña antes de hacer nada
                 if (camara != null) camara.setOneShotPreviewCallback(this);
             });
         });

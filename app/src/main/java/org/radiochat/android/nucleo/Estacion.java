@@ -5,8 +5,10 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -25,9 +27,9 @@ import java.util.regex.Pattern;
  * Todo avanza en tic(), que hay que llamar unas diez veces por segundo.
  */
 public final class Estacion {
-    public static final String TODOS = "TODOS";
+    public static final String TODOS = "TODOS", NOTAS = "#NOTAS";        // la segunda es la conversación con uno mismo: nunca se transmite
     static final long MIN = 60_000, HORA = 60 * MIN, VIGENCIA = HORA;
-    static final int INTENTOS = 4, SALTOS = 3, ENCARGOS = 50, POR_REPETIR = 5;
+    static final int INTENTOS = 4, SALTOS = 3, ENCARGOS = 50, POR_REPETIR = 12;
     private static final String CIFRAS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ", HUECO = "123456789";
     private static final Pattern NOMBRE = Pattern.compile("[A-Z0-9/]{3,9}"),
             PARA = Pattern.compile("(?:([A-Z0-9/]{3,9})>)?(@?[A-Za-z0-9/]{2,10}): ?(.+)", Pattern.DOTALL),
@@ -143,7 +145,7 @@ public final class Estacion {
                     if (!GRUPO.matcher(x).matches()) throw new Aviso("Grupo no válido: {n}. Usa de 2 a 8 letras o cifras, por ejemplo @MADRID", x);
                     g.add(x);
                 }
-                v = String.join(" ", g);
+                v = Json.une(" ", g);
                 break;
             case "nivel": case "volumen": v = tope(v, 5, 100); break;
             case "previo": v = tope(v, 0, 2000); break;
@@ -151,6 +153,7 @@ public final class Estacion {
             case "anuncio": v = tope(v, 0, 240); if (!v.equals("0") && Integer.parseInt(v) < 5) v = "5"; break;
             case "reenvio": case "repetidor": case "contesta": case "seguir": case "asistente": case "arranque": v = tope(v, 0, 1); break;
             case "entrada": case "salida": break;
+            case "idioma": if (!v.matches("|es|en|fr|it|de")) throw new Aviso("Hay una opción no válida"); break;
             case "avisos": if (!v.equals("no") && !v.equals("mio")) v = "todo"; break;
             default: throw new Aviso("Hay una opción no válida");
         }
@@ -230,9 +233,42 @@ public final class Estacion {
             else if (n.auto = !ajuste("mando", "").isEmpty() && Mando.vale(ajuste("mando", ""), "O", autor, yo(), o)) responde = obedece(autor, o);
         }
         nuevo(n);
-        oyente.llega(n);
+        llega(n);
         if (responde != null) escribe(autor, Mando.firma(ajuste("mando", ""), "R", yo(), autor, responde, Long.parseLong(o.group(2), 36)), true);
-        else if (mio && !marca.equals(">")) contesta(autor, texto, r);
+        else if (mio && !pide(autor, texto) && !marca.equals(">")) contesta(autor, texto, r);
+    }
+
+    /** Para la notificación: de un mensaje largo se avisa al llegar la primera parte y cuando está entero, con lo que haya. */
+    private void llega(Mensaje n) {
+        Matcher m = Partes.PARTE.matcher(n.texto);
+        if (!m.matches()) { oyente.llega(n); return; }
+        int de = Integer.parseInt(m.group(2)), hay = 0;
+        if (Integer.parseInt(m.group(1)) > de) { oyente.llega(n); return; }
+        Matcher[] v = new Matcher[de];
+        for (Mensaje x : mensajes.values()) {
+            if (x.clase != Mensaje.OIDO || !x.autor.equals(n.autor) || n.hora - x.hora > 4 * 24 * HORA) continue;
+            Matcher p = Partes.PARTE.matcher(x.texto);
+            if (p.matches() && p.group(2).equals(m.group(2)) && p.group(3).equals(m.group(3)) && Integer.parseInt(p.group(1)) <= de) v[Integer.parseInt(p.group(1)) - 1] = p;
+        }
+        for (Matcher p : v) if (p != null) hay++;
+        if (hay > 1 && hay < de) return;
+        Mensaje c = new Mensaje();
+        c.n = n.n; c.clase = n.clase; c.otro = n.otro; c.autor = n.autor; c.hora = n.hora; c.estado = n.estado; c.texto = Partes.junta(v);
+        oyente.llega(c);
+    }
+
+    /** «PARTE? K7 2,3»: a esa estación le faltan partes de un mensaje largo nuestro. Se repiten solo esas. */
+    private boolean pide(String de, String texto) {
+        Matcher p = Partes.PIDE.matcher(texto.toUpperCase(Locale.ROOT));
+        if (!p.matches()) return false;
+        if (sobra(de)) return true;
+        List<String> cuales = Arrays.asList(p.group(2).split(","));
+        for (Mensaje m : new ArrayList<>(mensajes.values())) {
+            if (m.clase != Mensaje.MIO || aire.ahora() - m.hora > 72 * HORA || !(m.otro.equals(de) || m.otro.equals(TODOS) || m.otro.startsWith("@"))) continue;
+            Matcher x = Partes.PARTE.matcher(m.texto);
+            if (x.matches() && x.group(3).equals(p.group(1)) && cuales.contains(x.group(1))) reintenta(m.n);
+        }
+        return true;
     }
 
     // ---------------------------------------------------------------- mando a distancia
@@ -336,7 +372,7 @@ public final class Estacion {
     }
 
     private static String corto(String s) { return s.substring(0, s.offsetByCodePoints(0, Math.min(60, s.codePointCount(0, s.length())))); }
-    private static void limpia(Map<String, Long> m, long t, long vida) { m.values().removeIf(h -> t - h > vida); }
+    private static void limpia(Map<String, Long> m, long t, long vida) { for (Iterator<Long> i = m.values().iterator(); i.hasNext(); ) if (t - i.next() > vida) i.remove(); }
 
     private void apunta(String ind, Modem.Rafaga r, boolean radiochat, String zona) {
         long t = aire.ahora();
@@ -422,7 +458,10 @@ public final class Estacion {
     private String ruta(String destino, Collection<String> vetadas, boolean propio) {
         long t = aire.ahora();
         Map<String, Contacto> sirve = vecinas();
-        sirve.keySet().removeIf(i -> vetadas.contains(i) || (fallos.containsKey(i) && t - fallos.get(i) < 10 * MIN));
+        for (Iterator<String> k = sirve.keySet().iterator(); k.hasNext(); ) {
+            String i = k.next();
+            if (vetadas.contains(i) || (fallos.containsKey(i) && t - fallos.get(i) < 10 * MIN)) k.remove();
+        }
         if (sirve.containsKey(destino)) return destino;
         Contacto mejor = null;
         int saltos = SALTOS + 1;
@@ -512,7 +551,7 @@ public final class Estacion {
         else {
             List<String> v = new ArrayList<>(oye());
             v.remove(de);
-            s = "HEARING: " + String.join(", ", v.subList(0, Math.min(10, v.size())));
+            s = "HEARING: " + Json.une(", ", v.subList(0, Math.min(10, v.size())));
         }
         if (s.endsWith(": ")) s += "-";
         escribe(de, s, true);
@@ -521,7 +560,8 @@ public final class Estacion {
     /** Nadie puede tener la radio saturada: 4 respuestas automáticas por minuto. */
     private boolean sobra(String de) {
         long t = aire.ahora();
-        ArrayDeque<Long> h = contestadas.computeIfAbsent(de, k -> new ArrayDeque<>());
+        ArrayDeque<Long> h = contestadas.get(de);
+        if (h == null) contestadas.put(de, h = new ArrayDeque<>());
         while (!h.isEmpty() && t - h.peek() > MIN) h.poll();
         if (h.size() >= 4) return true;
         h.add(t);
@@ -558,11 +598,155 @@ public final class Estacion {
         if (!otro.equals(TODOS) && !GRUPO.matcher(otro).matches() && !NOMBRE.matcher(otro).matches()) throw new Aviso("Nombre de estación o de grupo no válido");
         if (texto.isEmpty()) throw new Aviso("Escribe algo");
         if (auto) texto = recorta(yo() + "» ", texto, otro).substring(yo().length() + 2);
-        if (bytes(texto) > sitio(otro)) throw new Aviso("El mensaje es demasiado largo");
+        if (bytes(texto) > sitio(otro)) {
+            List<String> v = Partes.trocea(texto, ref(azar.nextInt(1296)));
+            if (v == null) throw new Aviso("El mensaje es demasiado largo: caben unas 900 letras. Mándalo en dos veces");
+            long n = 0;
+            for (String x : v) n = encola(otro, x, false);
+            return n;
+        }
+        return encola(otro, texto, auto);
+    }
+
+    private long encola(String otro, String texto, boolean auto) {
         Mensaje m = new Mensaje();
         m.clase = Mensaje.MIO; m.otro = otro; m.autor = yo(); m.texto = texto; m.hora = aire.ahora(); m.ref = azar.nextInt(1296); m.auto = auto;
         nuevo(m);
         return m.n;
+    }
+
+    /** Una nota en la conversación con uno mismo. No se transmite. */
+    public synchronized void apunta(String texto) {
+        texto = texto.trim();
+        if (texto.isEmpty() || texto.length() > 10_000) throw new Aviso("La nota debe tener entre 1 y {n} caracteres", "10000");
+        Mensaje m = new Mensaje();
+        m.clase = Mensaje.MIO; m.otro = NOTAS; m.autor = yo(); m.texto = texto; m.hora = aire.ahora(); m.estado = "nota";
+        nuevo(m);
+    }
+
+    public synchronized void borraNota(long n) {
+        Mensaje m = mensajes.get(n);
+        if (m == null || !m.otro.equals(NOTAS)) return;
+        mensajes.remove(n);
+        almacen.borra(m);
+        oyente.cambio("{\"t\":\"borrado\",\"n\":" + n + "}");
+    }
+
+    /** La conversación entera, para buscar en ella: a la pantalla solo van los últimos mensajes. */
+    public synchronized String historial(String otro) {
+        List<String> v = new ArrayList<>();
+        for (Mensaje m : mensajes.values()) if (m.clase <= Mensaje.OIDO && m.otro.equals(otro)) v.add(m.json());
+        return "{\"t\":\"historial\",\"otro\":" + Json.q(otro) + ",\"mensajes\":" + Json.lista(v) + "}";
+    }
+
+    // ---------------------------------------------------------------- copia de seguridad
+    private static String num(double x) { return x == Math.rint(x) && Math.abs(x) < 1e15 ? "" + (long) x : "" + x; }
+
+    public synchronized Map<String, String> copia(String version) {
+        List<String> ms = new ArrayList<>(), ag = new ArrayList<>(), ll = new ArrayList<>(), aj = new ArrayList<>();
+        for (Mensaje m : mensajes.values()) if (m.clase <= Mensaje.OIDO)
+            ms.add("{\"otro\":" + Json.q(m.otro) + ",\"mio\":" + (m.clase == Mensaje.MIO ? 1 : 0) + ",\"texto\":" + Json.q(m.texto) + ",\"hora\":" + num(m.hora / 1000.0) + ",\"estado\":" + Json.q(m.estado)
+                    + ",\"snr\":" + m.snr + ",\"autor\":" + Json.q(m.autor) + ",\"via\":" + (m.via.isEmpty() ? "null" : Json.q(m.via)) + ",\"leido\":" + (m.leido ? 1 : 0) + ",\"auto\":" + (m.auto ? 1 : 0)
+                    + ",\"red\":\"rattlegram\",\"modo\":\"ratt\"}");
+        for (Contacto c : contactos.values())
+            ag.add("{\"indicativo\":" + Json.q(c.indicativo) + ",\"localizador\":" + (c.zona.isEmpty() ? "null" : Json.q(c.zona)) + ",\"oido\":" + (c.oido > 0 ? num(c.oido / 1000.0) : "null") + ",\"snr\":" + c.snr
+                    + ",\"nota\":" + Json.q(c.nota) + ",\"red\":\"rattlegram\"}");
+        for (Map.Entry<String, String> e : cfg.entrySet()) {
+            aj.add(Json.q(e.getKey()) + ":" + Json.q(e.getValue()));
+            if (e.getKey().startsWith("llave:") && !e.getValue().isEmpty()) {
+                String i = e.getKey().substring(6);
+                ll.add(Json.q(i) + ":{\"clave\":" + Json.q(e.getValue()) + ",\"n\":" + largo("llave_n:" + i) + "}");
+            }
+        }
+        Map<String, String> r = new LinkedHashMap<>();
+        r.put("copia", "{\"programa\":\"android\",\"version\":" + Json.q(version) + ",\"fecha\":" + num(aire.ahora() / 1000.0) + ",\"formato\":" + Copia.FORMATO + "}");
+        r.put("mensajes", Json.lista(ms));
+        r.put("agenda", Json.lista(ag));
+        r.put("comun", "{\"nombre\":" + Json.q(yo()) + ",\"localizador\":" + Json.q(ajuste("zona", "")) + ",\"info\":" + Json.q(ajuste("info", "")) + ",\"grupos\":" + Json.q(ajuste("grupos", ""))
+                + ",\"mando\":" + Json.q(ajuste("mando", "")) + ",\"mando_n\":" + largo("mando_n") + ",\"llaves\":{" + Json.une(",", ll) + "}}");
+        r.put("ajustes", "{" + Json.une(",", aj) + "}");
+        return r;
+    }
+
+    public void exporta(java.io.OutputStream s, String version) throws java.io.IOException { Copia.escribe(s, copia(version)); }
+
+    /** Suma los mensajes y la agenda de una copia. Lo que estaba sin salir queda cancelado: no puede ponerse a transmitir solo. */
+    public int importa(java.io.InputStream s) throws java.io.IOException {
+        Map<String, Object> d = Copia.lee(s);
+        int[] n = {0};
+        synchronized (this) {
+            calla();
+            try { almacen.lote(() -> n[0] = une(d)); }
+            catch (ClassCastException | IllegalArgumentException e) { throw Copia.mala(); }
+            avisaCfg();
+        }
+        oyente.cambio(todo());
+        return n[0];
+    }
+
+    private int une(Map<String, Object> d) {
+        Map<?, ?> x = (Map<?, ?>) d.get("comun"), aj = (Map<?, ?>) d.get("ajustes");
+        boolean propia = Copia.texto((Map<?, ?>) d.get("copia"), "programa").equals("android");
+        Set<String> hay = new HashSet<>();
+        for (Mensaje m : mensajes.values()) if (m.clase <= Mensaje.OIDO) hay.add(m.clase + "|" + m.otro + "|" + m.hora / 1000 + "|" + m.texto);
+        List<Mensaje> v = new ArrayList<>(mensajes.values());
+        int nuevos = 0;
+        for (Object o : (List<?>) d.get("mensajes")) {
+            Map<?, ?> f = (Map<?, ?>) o;
+            Mensaje m = new Mensaje();
+            m.clase = Copia.numero(f, "mio") != 0 ? Mensaje.MIO : Mensaje.OIDO;
+            m.otro = Copia.texto(f, "otro"); m.texto = Copia.texto(f, "texto"); m.autor = Copia.texto(f, "autor"); m.via = Copia.texto(f, "via");
+            m.hora = Math.round(Copia.numero(f, "hora") * 1000); m.snr = (int) Copia.numero(f, "snr"); m.leido = Copia.numero(f, "leido") != 0; m.auto = Copia.numero(f, "auto") != 0;
+            m.estado = Copia.texto(f, "estado");
+            if (m.estado.equals("guardado")) m.estado = "enviado";
+            if (!Copia.QUIETOS.contains(m.estado)) m.estado = m.clase == Mensaje.MIO ? "cancelado" : "recibido";
+            if (m.otro.isEmpty() || m.otro.length() > 20 || m.hora <= 0 || !hay.add(m.clase + "|" + m.otro + "|" + m.hora / 1000 + "|" + m.texto)) continue;
+            v.add(m);
+            nuevos++;
+        }
+        for (Object o : (List<?>) d.get("agenda")) {
+            Map<?, ?> f = (Map<?, ?>) o;
+            String i = Copia.texto(f, "indicativo").toUpperCase(Locale.ROOT), z = Copia.texto(f, "localizador").toUpperCase(Locale.ROOT);
+            if (!NOMBRE.matcher(i).matches() || i.equals(yo())) continue;
+            boolean nueva = !contactos.containsKey(i);
+            Contacto c = contacto(i);
+            if (nueva) { c.zona = z.length() >= 6 && ZONA.matcher(z.substring(0, 6)).matches() ? z.substring(0, 6) : ""; c.oido = Math.round(Copia.numero(f, "oido") * 1000); c.snr = (int) Copia.numero(f, "snr"); }
+            if (c.nota.isEmpty()) { String t = Copia.texto(f, "nota"); c.nota = t.substring(0, Math.min(60, t.length())); }
+            almacen.guarda(c);
+        }
+        // los mensajes van por número: se vuelven a numerar por su hora
+        if (nuevos > 0) {
+            for (Mensaje m : mensajes.values()) almacen.borra(m);
+            Collections.sort(v, (a, b) -> Long.compare(a.hora, b.hora));
+            v = v.subList(Math.max(0, v.size() - 6000), v.size());
+            mensajes.clear(); pendientes.clear();
+            siguiente = 1;
+            for (Mensaje m : v) { m.n = siguiente++; mensajes.put(m.n, m); if (m.pendiente()) pendientes.put(m.n, m); almacen.guarda(m); }
+        }
+        // ajustes: de una copia de Android, todos; de una de ordenador, lo común si aquí falta. Los números del mando nunca van hacia atrás
+        if (propia) {
+            for (Map.Entry<?, ?> e : aj.entrySet()) {
+                String k = (String) e.getKey();
+                if (k.matches("mando|mando_n|parado|llave:.*|llave_n:.*")) continue;
+                try { ajusta(k, (String) e.getValue()); } catch (Aviso a) { /* de otra versión: se queda como estaba */ }
+            }
+        } else if (yo().isEmpty()) {
+            for (String[] k : new String[][]{{"nombre", "nombre"}, {"zona", "localizador"}, {"info", "info"}, {"grupos", "grupos"}})
+                try { if (!Copia.texto(x, k[1]).isEmpty()) ajusta(k[0], Copia.texto(x, k[1])); } catch (Aviso a) { /* no vale aquí */ }
+        }
+        String c = Mando.limpia(Copia.texto(x, "mando"));
+        if (c != null && !c.isEmpty() && (propia || ajuste("mando", "").isEmpty())) {
+            apuntaAjuste("mando", c);
+            apuntaAjuste("mando_n", "" + Math.max(largo("mando_n"), (long) Copia.numero(x, "mando_n")));
+        }
+        Object ll = x.get("llaves");
+        if (ll instanceof Map) for (Map.Entry<?, ?> e : ((Map<?, ?>) ll).entrySet()) {
+            String i = (String) e.getKey(), k = Mando.limpia(Copia.texto((Map<?, ?>) e.getValue(), "clave"));
+            if (k == null || k.isEmpty() || !NOMBRE.matcher(i).matches() || i.equals(yo())) continue;
+            apuntaAjuste("llave:" + i, k);
+            apuntaAjuste("llave_n:" + i, "" + Math.max(largo("llave_n:" + i), (long) Copia.numero((Map<?, ?>) e.getValue(), "n")));
+        }
+        return nuevos;
     }
 
     public synchronized void reintenta(long n) {
@@ -594,7 +778,7 @@ public final class Estacion {
 
     private List<String> oye() {
         List<Contacto> v = new ArrayList<>(vecinas().values());
-        v.sort((a, b) -> b.snr - a.snr);
+        Collections.sort(v, (a, b) -> b.snr - a.snr);
         List<String> r = new ArrayList<>();
         for (Contacto c : v) if (indicativo(c.indicativo)) r.add(c.indicativo);
         return r;
@@ -840,13 +1024,13 @@ public final class Estacion {
     private String cfgJson() {
         String[] d = {"nombre", "", "zona", "", "info", "", "grupos", "", "nivel", "80", "previo", "600", "espera", "1500", "anuncio", "15",
                 "reenvio", "1", "repetidor", "0", "contesta", "1", "entrada", "", "salida", "", "avisos", "todo", "seguir", "0", "volumen", "80", "asistente", "0",
-                "mando", "", "parado", "0", "arranque", "0"};
+                "mando", "", "parado", "0", "arranque", "0", "idioma", ""};
         StringBuilder b = new StringBuilder("{");
         for (int i = 0; i < d.length; i += 2) b.append(i > 0 ? "," : "").append(Json.q(d[i])).append(':').append(Json.q(ajuste(d[i], d[i + 1])));
         // de las claves de otras solo se dice cuáles hay
         List<String> v = new ArrayList<>();
         for (Map.Entry<String, String> e : cfg.entrySet()) if (e.getKey().startsWith("llave:") && !e.getValue().isEmpty()) v.add(e.getKey().substring(6));
-        return b.append(",\"llaves\":").append(Json.q(String.join(" ", v))).append('}').toString();
+        return b.append(",\"llaves\":").append(Json.q(Json.une(" ", v))).append('}').toString();
     }
 
     public synchronized String todo() {

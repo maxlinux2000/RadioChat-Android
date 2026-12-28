@@ -22,13 +22,16 @@ Vous écrivez, et le téléphone émet le texte par votre talkie sous forme d'un
 - Compatible avec RadioChat pour ordinateur et avec l'application [Rattlegram](https://github.com/aicodix/rattlegram) d'origine, qui ne confirme pas.
 - **Votre position** en un geste, envoyée sous forme de localisateur à 10 caractères (`IN80DK50NA`), environ 20 × 30 m. Elle peut aussi **suivre
   votre zone** en voyage.
+- **Messages longs** en parties, comme les SMS ; **mes notes**, jamais émises ; **recherche** dans chaque conversation ; **sauvegarde**, lisible aussi sur
+  l'ordinateur ; et lecteur de **tout code QR**.
+- **Alertes météo :** demandez par radio les alertes officielles d'AEMET (Espagne) là où vous êtes. Un ordinateur avec RadioChat et mcp-meteo répond.
 - **Carte** du monde hors ligne, avec les stations, leurs distances et la grille des zones.
 - Sans publicité, sans compte et sans accès à Internet. Cinq langues, thème clair et sombre.
 
 > **Tout est émis en clair** et l'application **émet toute seule** (elle s'annonce, confirme et relaie). En PMR446, beaucoup de pays n'autorisent ni les données, ni les stations fixes ou les relais. Vérifiez vos règles, surtout avant de laisser un répéteur en marche.
 
 ## Commencer
-1. Installez l'APK (Android 8 ou ultérieur). Le téléphone demandera l'autorisation d'installer des applications de cette source.
+1. Installez l'APK (Android 6 ou ultérieur). Sur Android 6 et 7, il peut demander une fois de mettre à jour « Android System WebView » ou Chrome, avec Internet. Le téléphone demandera l'autorisation d'installer des applications de cette source.
 2. Donnez un nom à votre station et acceptez l'accès au micro : c'est par là qu'entre le talkie.
 3. Mettez le talkie en **VOX**, sensibilité élevée, sans roger beep.
 4. Reliez téléphone et talkie par un câble audio, ou rapprochez-les : haut-parleur contre micro.
@@ -47,6 +50,8 @@ Pour essayer sans talkies, deux téléphones côte à côte suffisent, par le ha
 Un vieux téléphone, branché, avec son talkie sur un point haut. Activez-le dans **Radio → Mode répéteur**. Il répète une fois ce qu'il entend pour tous et pour les groupes, porte les messages adressés et garde jusqu'à 72 heures ceux des absents. Un par zone suffit.
 
 Pour qu'il **démarre tout seul** à l'allumage du téléphone : *Réglages → Démarrer avec le téléphone*. Le téléphone ne doit avoir ni code PIN ni schéma, et l'appli a besoin de l'autorisation « Afficher par-dessus les autres applis » ou d'être l'écran d'accueil, le plus sûr pour un téléphone dédié. Essayez en le redémarrant avant de le laisser en hauteur : chaque marque a ses obstacles. Si la batterie se vide, presque aucun téléphone ne se rallume seul au retour du courant.
+
+**Boussole.** Quand on vous envoie un point ou une position, ouvrez-le dans la discussion et choisissez la boussole : une flèche indique la direction et la distance, en ligne droite. Elle ne calcule pas d'itinéraire. L'aimant du haut-parleur du talkie la fausse : éloignez-les.
 
 **Télécommande** (*Radio → Télécommande*) : éteignez et allumez le répéteur par radio, demandez son état et sa batterie. RadioChat pour ordinateur crée la clé et montre un QR ; scannez-le avec le téléphone du répéteur et avec celui qui commandera. Les ordres passent en clair, avec un code qui ne sert qu'une fois.
 

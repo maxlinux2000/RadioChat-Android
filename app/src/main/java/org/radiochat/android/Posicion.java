@@ -96,6 +96,36 @@ final class Posicion {
         }
     }
 
+    interface Andando { void aqui(Location l); }
+    private Andando andando;
+    private long conGps;
+
+    private final LocationListener camino = new Escucha() {
+        @Override public void onLocationChanged(Location l) {
+            boolean gps = LocationManager.GPS_PROVIDER.equals(l.getProvider());
+            // la de la red da saltos de cientos de metros: solo mientras no haya GPS
+            if (andando == null || (!gps && SystemClock.elapsedRealtime() - conGps < 15_000)) return;
+            if (gps) conGps = SystemClock.elapsedRealtime();
+            andando.aqui(l);
+        }
+    };
+
+    /** Dónde se está, cada segundo, para la brújula. */
+    void anda(Andando a) {
+        paraAndar();
+        andando = a;
+        conGps = -20_000;
+        if (!pide(camino, 1000, 0)) {
+            paraAndar();
+            throw new Aviso("No se sabe dónde estás. Activa la ubicación del teléfono y prueba otra vez");
+        }
+    }
+
+    void paraAndar() {
+        gestor.removeUpdates(camino);
+        andando = null;
+    }
+
     void deja() {
         gestor.removeUpdates(exacta);
         oyente = null;

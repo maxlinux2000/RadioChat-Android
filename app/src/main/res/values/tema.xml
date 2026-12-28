@@ -2,14 +2,14 @@
 <resources>
     <color name="cabecera">#126a63</color>
     <color name="panel">#ffffff</color>
+    <!-- Hasta Android 8.0 los botones de abajo son siempre blancos: necesitan una barra oscura. Desde 8.1, values-v27 -->
     <style name="Tema" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:colorPrimary">#126a63</item>
         <item name="android:colorPrimaryDark">#126a63</item>
         <item name="android:colorAccent">#2f9a8f</item>
         <item name="android:windowBackground">@color/panel</item>
         <item name="android:statusBarColor">#126a63</item>
-        <item name="android:navigationBarColor">#ffffff</item>
+        <item name="android:navigationBarColor">#126a63</item>
         <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowLightNavigationBar" tools:targetApi="27" xmlns:tools="http://schemas.android.com/tools">true</item>
     </style>
 </resources>

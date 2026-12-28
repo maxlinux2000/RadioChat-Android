@@ -2,6 +2,18 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark"><title>RadioChat</title><link rel="stylesheet" href="estilo.css">
 </head><body>
+<script>
+/* Android 6 y 7: si el navegador interno del móvil es viejo, esta página no funciona. Escrito para que lo entienda hasta el más antiguo. */
+(function(){var bien=false;try{new Function("var a={};a?.b;a.c??=1");bien=!!document.body.replaceChildren}catch(e){}
+if(bien)return;var T={es:["Falta un paso","RadioChat necesita una versión más nueva del navegador interno del móvil. Conéctalo a Internet, actualiza «Android System WebView» o «Chrome» en la tienda y vuelve a abrir RadioChat. Solo hay que hacerlo una vez.","Actualizar"],
+en:["One more step","RadioChat needs a newer version of the phone's built-in browser. Connect to the Internet, update “Android System WebView” or “Chrome” in the store, then open RadioChat again. You only need to do this once.","Update"],
+fr:["Encore une étape","RadioChat a besoin d'une version plus récente du navigateur interne du téléphone. Connectez-vous à Internet, mettez à jour « Android System WebView » ou « Chrome » dans la boutique, puis rouvrez RadioChat. Une seule fois suffit.","Mettre à jour"],
+it:["Manca un passo","RadioChat ha bisogno di una versione più recente del browser interno del telefono. Collegati a Internet, aggiorna «Android System WebView» o «Chrome» nello store e riapri RadioChat. Basta farlo una volta.","Aggiorna"],
+de:["Noch ein Schritt","RadioChat braucht eine neuere Version des eingebauten Browsers. Verbinde das Handy mit dem Internet, aktualisiere „Android System WebView“ oder „Chrome“ im Store und öffne RadioChat erneut. Das ist nur einmal nötig.","Aktualisieren"]},
+t=T[window.App&&App.idioma?App.idioma():"es"]||T.en;
+document.write('<div style="position:fixed;top:0;left:0;right:0;bottom:0;z-index:99;background:#fff;color:#1a1a1a;padding:48px 24px;font:17px/1.5 sans-serif"><h1 style="font-size:24px;margin:0 0 16px">'+t[0]+'</h1><p style="margin:0 0 24px">'+t[1]+'</p><button onclick="App.actualiza()" style="background:#126a63;color:#fff;border:0;border-radius:10px;padding:14px 22px;font-size:17px">'+t[2]+'</button></div>');
+window.onerror=function(){return true}})();
+</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-chats" viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H11l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></symbol>
 <symbol id="i-gente" viewBox="0 0 24 24"><path d="M12 13v8M8 21h8M8.5 9.5a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0M5.5 15a8.5 8.5 0 0 1 0-11M18.5 4a8.5 8.5 0 0 1 0 11"/></symbol>
@@ -14,6 +26,7 @@
 <symbol id="i-busca" viewBox="0 0 24 24"><path d="M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM15.5 15.5L21 21"/></symbol>
 <symbol id="i-mapa" viewBox="0 0 24 24"><path d="M9 4L3 6.500V20l6-2.500 6 2.500 6-2.500V4l-6 2.500zM9 4v13.500M15 6.500V20"/></symbol>
 <symbol id="i-chincheta" viewBox="0 0 24 24"><path d="M12 21.500c4.500-5 7-8.500 7-11.500a7 7 0 0 0-14 0c0 3 2.500 6.500 7 11.500zM12 7.500a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5z"/></symbol>
+<symbol id="i-notas" viewBox="0 0 24 24"><path d="M4 20l1-4L16.500 4.500a2.100 2.100 0 0 1 3 3L8 19zM14.500 6.500l3 3"/></symbol>
 <symbol id="i-todos" viewBox="0 0 24 24"><path d="M12 12h.01M8.5 15.5a5 5 0 0 1 0-7M15.500 8.500a5 5 0 0 1 0 7M5.600 18.400a9 9 0 0 1 0-12.800M18.400 5.600a9 9 0 0 1 0 12.800"/></symbol>
 </defs></svg>
 <div id="casa">
@@ -49,16 +62,19 @@
   <section class="tarjeta"><h2>Teléfono</h2>
    <label class="si"><span>Arrancar con el móvil<em>Al encenderlo se abre RadioChat y enciende la radio. El móvil no puede tener PIN ni patrón.</em></span><input type="checkbox" id="i-arranque"></label>
    <div id="i-como"><p class="nota">Falta un paso. Dale a RadioChat el permiso «Mostrar sobre otras apps». En algunas marcas hay que permitir además el «inicio automático». Si el móvil es solo para RadioChat, lo más seguro es usarlo como pantalla de inicio.</p><div class="botones"><button data-o="encima" class="fuerte">Dar el permiso</button></div></div><div class="botones"><button id="i-inicio"></button></div>
+   <label>Idioma<select data-k="idioma"><option value="">El del teléfono</option><option value="es">Español</option><option value="en">English</option><option value="fr">Français</option><option value="it">Italiano</option><option value="de">Deutsch</option></select></label>
    <label>Avisar de<select data-k="avisos"><option value="todo">Todos los mensajes</option><option value="mio">Solo los que son para mí</option><option value="no">Ninguno</option></select></label>
    <p class="nota">Los avisos vibran pero no suenan: el sonido saldría por el walkie. Activa también «No molestar» para las demás apps.</p>
    <div id="ahorro"><p class="nota">El ahorro de batería puede cortar la escucha con la pantalla apagada. Busca RadioChat en la lista y elige «No optimizar».</p><div class="botones"><button data-o="bateria">Quitar el ahorro de batería</button></div></div></section>
+  <section class="tarjeta"><h2>Códigos QR</h2><p class="nota">Lee cualquier código QR y copia su texto, para poder enviarlo por radio.</p><div class="botones"><button data-o="escanea">Escanear un QR</button></div></section>
+  <section class="tarjeta"><h2>Copia de seguridad</h2><p class="nota">Lleva mensajes, notas, agenda, ajustes y claves del mando. Quien tenga el archivo puede mandar a tus repetidores: guárdalo bien.</p><div class="botones"><button data-o="guarda">Guardar una copia</button><button id="recupera">Recuperar una copia</button></div></section>
   <section class="tarjeta"><h2>Acerca de</h2><p id="version"></p><p class="nota">Todo va en claro: cualquiera en la frecuencia puede leerlo. Comprueba qué permite la normativa de tu país, sobre todo para el modo repetidor.</p><p class="nota">Módem de <a href="https://github.com/aicodix/rattlegram">Rattlegram</a>, de Ahmet Inan. Licencia GPL-3.0.</p><p class="nota">Lector de QR: ZXing (Apache 2.0).</p><p class="nota">Mapa: Natural Earth y GeoNames (CC BY 4.0).</p></section></main>
- <nav id="pie" role="tablist"><button role="tab" data-p="chats"><svg><use href="#i-chats"/></svg><span>Chats</span><b id="sinleer" hidden></b></button><button role="tab" data-p="gente"><svg><use href="#i-gente"/></svg><span>Estaciones</span></button><button role="tab" data-p="radio"><svg><use href="#i-radio"/></svg><span>Radio</span></button><button role="tab" data-p="ajustes"><svg><use href="#i-ajustes"/></svg><span>Ajustes</span></button></nav>
+ <nav id="pie" role="tablist"><button role="tab" data-p="chats"><svg><use href="#i-chats"/></svg><span>Chats</span><b id="sinleer" hidden></b></button><button role="tab" data-p="gente"><svg><use href="#i-gente"/></svg><span>Estaciones</span></button><button role="tab" data-p="radio"><svg><use href="#i-radio"/></svg><span>Radio</span></button><button data-p="mapa"><svg><use href="#i-mapa"/></svg><span>Mapa</span></button><button role="tab" data-p="ajustes"><svg><use href="#i-ajustes"/></svg><span>Ajustes</span></button></nav>
 </div>
 <div id="chat" hidden>
- <header class="cab"><button class="ic" id="atras" aria-label="Volver"><svg><use href="#i-atras"/></svg></button><span class="av" id="c-av"></span><div class="quien"><h1 id="c-nom"></h1><p id="c-det"></p></div><button class="ic" id="c-menu" aria-label="Opciones"><svg><use href="#i-puntos"/></svg></button></header>
+ <header class="cab"><button class="ic" id="atras" aria-label="Volver"><svg><use href="#i-atras"/></svg></button><span class="av" id="c-av"></span><div class="quien"><h1 id="c-nom"></h1><p id="c-det"></p></div><button class="ic" id="c-busca" aria-label="Buscar en esta conversación"><svg><use href="#i-busca"/></svg></button><button class="ic" id="c-menu" aria-label="Opciones"><svg><use href="#i-puntos"/></svg></button></header>
  <div id="hilo"></div>
  <form id="escribe"><div id="aire"></div><div class="caja"><div class="campo"><textarea id="texto" rows="1" placeholder="Mensaje" aria-label="Mensaje"></textarea><button type="button" id="pos" aria-label="Enviar mi posición"><svg><use href="#i-chincheta"/></svg></button></div><button class="redondo" id="enviar" aria-label="Enviar" disabled><svg><use href="#i-manda"/></svg></button></div></form>
 </div>
 <dialog id="hoja"></dialog><div id="tostada" role="status" hidden></div>
-<script src="textos.js"></script><script src="idioma.js"></script><script src="mapa.js"></script><script src="guia.js"></script><script src="qr.js"></script><script src="ordenes.js"></script><script src="mandos.js"></script><script src="app.js"></script></body></html>
+<script src="textos.js"></script><script src="idioma.js"></script><script src="mapa.js"></script><script src="partes.js"></script><script src="buscador.js"></script><script src="guia.js"></script><script src="qr.js"></script><script src="ordenes.js"></script><script src="mandos.js"></script><script src="punto.js"></script><script src="brujula.js"></script><script src="app.js"></script></body></html>

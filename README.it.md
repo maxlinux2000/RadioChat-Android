@@ -22,13 +22,16 @@ Scrivi, e il telefono trasmette il testo dal tuo walkie-talkie come un suono di 
 - Compatibile con RadioChat per computer e con l'app [Rattlegram](https://github.com/aicodix/rattlegram) originale, che non conferma.
 - **La tua posizione** con un tocco, inviata come localizzatore di 10 caratteri (`IN80DK50NA`), circa 20 × 30 m. Può anche **seguire la tua zona**
   mentre viaggi.
+- **Messaggi lunghi** in parti, come gli SMS; **le mie note**, mai trasmesse; **ricerca** in ogni conversazione; **backup**, che si apre anche sul computer; e
+  lettore di **qualsiasi QR**.
+- **Avvisi meteo:** chiedi via radio gli avvisi ufficiali AEMET (Spagna) dove ti trovi. Risponde un computer con RadioChat e mcp-meteo.
 - **Mappa** del mondo senza connessione, con le stazioni, le distanze e la griglia delle zone.
 - Senza pubblicità, senza account e senza permesso Internet. Cinque lingue, tema chiaro e scuro.
 
 > **Tutto viaggia in chiaro** e l'app **trasmette da sola** (si annuncia, conferma e inoltra). In PMR446 molti Paesi non ammettono dati, né stazioni fisse o ripetitori. Controlla le tue norme, soprattutto prima di lasciare un ripetitore in funzione.
 
 ## Per iniziare
-1. Installa l'APK (Android 8 o successivo). Il telefono chiederà il permesso di installare app da quella fonte.
+1. Installa l'APK (Android 6 o successivo). Su Android 6 e 7 può chiedere una volta di aggiornare «Android System WebView» o Chrome, con Internet. Il telefono chiederà il permesso di installare app da quella fonte.
 2. Dai un nome alla tua stazione e accetta il permesso per il microfono: è da lì che entra il walkie-talkie.
 3. Metti il walkie-talkie in **VOX**, sensibilità alta, senza roger beep.
 4. Unisci telefono e walkie-talkie con un cavo audio, o avvicinali: altoparlante contro microfono.
@@ -47,6 +50,8 @@ Per provare senza walkie-talkie bastano due telefoni vicini, con l'altoparlante.
 Un vecchio telefono, collegato alla corrente, con il suo walkie-talkie in un posto alto. Attivalo in **Radio → Modo ripetitore**. Ripete una volta ciò che sente per tutti e per i gruppi, porta i messaggi indirizzati e conserva fino a 72 ore quelli degli assenti. Ne basta uno per zona.
 
 Perché **parta da solo** all'accensione del telefono: *Impostazioni → Avvia con il telefono*. Il telefono non può avere PIN né sequenza, e l'app ha bisogno del permesso «Mostra sopra altre app» o di essere la schermata Home, la scelta più sicura per un telefono dedicato. Provalo con un riavvio prima di lasciarlo in montagna: ogni marca mette i suoi ostacoli. Se la batteria si scarica, quasi nessun telefono si riaccende da solo quando torna la corrente.
+
+**Bussola.** Se qualcuno ti manda un punto o la sua posizione, aprilo nella chat e scegli la bussola: una freccia dice dove andare e quanto manca, in linea retta. Non calcola percorsi. Il magnete dell'altoparlante della radio la devia: tienili lontani.
 
 **Telecomando** (*Radio → Telecomando*): spegni e accendi il ripetitore via radio, chiedi come sta e quanta batteria ha. RadioChat per computer crea la chiave e mostra un QR; scansionalo con il telefono del ripetitore e con quello da cui comanderai. Gli ordini viaggiano in chiaro, con un codice che vale una sola volta.
 

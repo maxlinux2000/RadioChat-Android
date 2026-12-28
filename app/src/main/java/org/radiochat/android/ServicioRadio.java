@@ -15,7 +15,10 @@ public final class ServicioRadio extends Service {
     private PowerManager.WakeLock despierto;
 
     /** Solo desde la pantalla: Android no deja usar el micrófono a un servicio que arranca en segundo plano. */
-    static void enciende(Context c) { c.startForegroundService(new Intent(c, ServicioRadio.class)); }
+    static void enciende(Context c) {
+        Intent i = new Intent(c, ServicioRadio.class);
+        if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i);
+    }
     static void apaga(Context c) { c.stopService(new Intent(c, ServicioRadio.class)); }
 
     @Override

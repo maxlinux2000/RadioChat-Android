@@ -45,6 +45,16 @@ el intermediario y el autor: `VIA9CIFRA>DESTINO: AUTOR9CIF» texto #K7` tiene qu
 **Posición.** Un localizador de 8 o 10 caracteres dentro de cualquier mensaje: `📍 IN80DK50NA`. Si el error pasa de 50 m, detrás va `±80 m`.
 Por JS8Call llega sin el dibujo, y se reconoce igual.
 
+**Mensajes largos.** Lo que no cabe en un mensaje va en partes, como los SMS: `(1/3 K7) texto`. Son la parte, cuántas hay y dos letras o cifras
+que las reúnen; de 2 a 9 partes de 117 bytes como mucho. Tras el paréntesis va un espacio si se cortó entre palabras, y nada si se cortó una por la
+mitad. Cada parte es un mensaje normal, con su `#ref` y su ✓, así que pasa por repetidores y puentes, y las versiones anteriores la leen tal cual.
+Quien recibe las junta por autor, letras y número de partes, lleguen en el orden que lleguen. Si a los 3 minutos falta alguna, la persona puede
+pedirla: `PARTE? K7 2,3` al autor, que repite solo esas, a quien iban al principio.
+
+**Avisos del tiempo.** `METEO? IN80DK50NA`, dirigido a un ordenador con mcp-meteo, con un localizador de 6, 8 o 10 caracteres. Contesta uno de tres:
+`METEO: NARANJA costeros, Costa-Ampurdán, hasta 08:59. AEMET 28/12 00:15` (el más grave y, si caben, los demás), `METEO: sin avisos oficiales…` o
+`METEO: NO SE SABE…`. Sin fecha, la hora es del día del dato. Los avisos a todos llevan el mismo texto.
+
 **Mando a distancia.** Órdenes en claro para un repetidor propio, firmadas con una clave de 16 letras y cifras que comparten las dos
 estaciones y que nunca se transmite. Son mensajes dirigidos normales: se confirman y pasan por otros repetidores.
 
@@ -68,3 +78,7 @@ estaciones y que nunca se transmite. Son mensajes dirigidos normales: se confirm
 - Una orden que no llega en 10 minutos se tira, también en los repetidores por los que pasa.
 - Lo que no evita: que alguien tape una orden mientras la graba y la emita más tarde, si no se ha mandado otra después.
 - **QR:** `radiochat://mando/ESTACIÓN/CLAVE`. Para la propia ESTACIÓN es la clave que obedece; para las demás, la que usan para mandarle.
+
+**Punto al que ir.** `🧭 A IN80DK50NA 1243M ANT 5M`: letra (A o B), localizador de 10 caracteres y, si se saben, altura del terreno en
+metros y altura de la antena sobre el suelo. Es un mensaje normal, y quien no lo entienda ve el localizador. El sitio es el centro de la casilla,
+de unos 20 × 30 m. No dice dónde está quien lo manda: no hay que cambiar su zona.

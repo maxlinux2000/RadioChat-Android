@@ -11,9 +11,8 @@
     <string name="mensaje">Message</string>
     <string name="todos">Everyone</string>
     <string name="tu">You</string>
-    <string name="escanea">Point the camera at the QR code shown by RadioChat on the computer</string>
+    <string name="escanea">Point the camera at the QR code</string>
     <string name="sin_camara">The camera can\'t be opened</string>
-    <string name="otro_qr">That code isn\'t from RadioChat</string>
     <string name="toca">The radio is off</string>
     <string name="toca_texto">The phone has restarted. Tap to switch it on</string>
 </resources>

@@ -21,13 +21,16 @@ You type, and the phone sends the text through your handheld as a one-second sou
 - **Keeps listening** with the screen off, notifies you and lets you reply from the notification.
 - Works with RadioChat for computers and with the original [Rattlegram](https://github.com/aicodix/rattlegram) app, which does not confirm.
 - **Your position** in one tap, sent as a 10-character locator (`IN80DK50NA`), about 20 × 30 m. It can also **follow your locator** as you travel.
+- **Long messages** in parts, like SMS; **my notes**, never transmitted; **search** in each conversation; **backup**, which also opens on the computer; and a
+  reader for **any QR code**.
+- **Weather alerts:** ask by radio for AEMET's official alerts (Spain) where you are. A computer with RadioChat and mcp-meteo answers.
 - **World map** that works offline, with stations, distances and the locator grid.
 - No ads, no accounts and no Internet permission. Five languages, light and dark theme.
 
 > **Everything is sent in the clear** and the app **transmits by itself** (it announces, confirms and relays). On PMR446 many countries do not allow data, or base stations and repeaters. Check your rules first, especially before leaving a repeater running.
 
 ## Getting started
-1. Install the APK (Android 8 or later). The phone will ask for permission to install apps from that source.
+1. Install the APK (Android 6 or later). On Android 6 and 7 it may ask you once to update “Android System WebView” or Chrome, with Internet access. The phone will ask for permission to install apps from that source.
 2. Name your station and accept the microphone permission: that is where the handheld comes in.
 3. Set the handheld to **VOX**, high sensitivity, roger beep off.
 4. Join phone and handheld with an audio cable, or hold them close: speaker to microphone.
@@ -46,6 +49,8 @@ To try it without handhelds, two phones side by side are enough, using the speak
 An old phone, plugged in, with its handheld on high ground. Turn it on in **Radio → Repeater mode**. It repeats once what it hears for everyone and for groups, carries addressed messages and keeps those for absent stations for up to 72 hours. One per area is enough.
 
 To **start by itself** when the phone is switched on: *Settings → Start with the phone*. The phone can't have a PIN or pattern, and the app needs the “Display over other apps” permission or to be the home screen, which is the most reliable choice for a dedicated phone. Test it with a restart before leaving it on the hill: each brand adds its own obstacles. If the battery runs flat, hardly any phone switches itself on when power returns.
+
+**Compass.** When someone sends you a point or their position, open it in the chat and choose the compass: an arrow shows which way to go and how far, in a straight line. It doesn't plan routes. The walkie's speaker magnet throws it off, so keep them apart.
 
 **Remote control** (*Radio → Remote control*): turn the repeater off and on by radio, and ask for its status and battery level. RadioChat for computers creates the key and shows a QR code; scan it with the repeater phone and with the one you'll use as the remote. Commands are sent in the clear, with a code that works only once.
 

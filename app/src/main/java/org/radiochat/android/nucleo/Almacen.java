@@ -13,4 +13,6 @@ public interface Almacen {
     void guarda(Contacto c);
     void borra(Contacto c);
     void ajusta(String clave, String valor);
+    /** Muchos cambios de una vez: o se guardan todos o ninguno. */
+    void lote(Runnable r);
 }

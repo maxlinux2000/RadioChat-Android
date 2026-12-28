@@ -31,7 +31,7 @@ public class PorAudio {
         }, new Random());
         Thread t = new Thread(() -> {
             try (BufferedReader r = new BufferedReader(new InputStreamReader(System.in, "UTF-8"))) {
-                for (String l; (l = r.readLine()) != null; ) { String[] v = l.split("\t"); if (v[0].equals("manda")) e.manda(v[1], v[2]); else if (v[0].equals("ordena")) e.ordena(v[1], v[2]); else if (v[0].equals("llave")) e.llave(v[1], v[2]); else e.anunciate(); }
+                for (String l; (l = r.readLine()) != null; ) { String[] v = l.split("\t"); if (v[0].equals("manda")) e.manda(v[1], v[2]); else if (v[0].equals("ordena")) e.ordena(v[1], v[2]); else if (v[0].equals("llave")) e.llave(v[1], v[2]); else if (v[0].equals("apunta")) e.apunta(v[1]); else if (v[0].equals("exporta")) { try (OutputStream o = new FileOutputStream(v[1])) { e.exporta(o, "prueba"); } System.out.println("{\"t\":\"copia\"}"); } else if (v[0].equals("importa")) { try (InputStream o = new FileInputStream(v[1])) { System.out.println("{\"t\":\"copia\",\"n\":" + e.importa(o) + "}"); } } else e.anunciate(); }
             } catch (IOException x) { x.printStackTrace(); }
             System.exit(0);
         });

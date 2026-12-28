@@ -21,10 +21,44 @@ public class PruebaRed {
         c.pasa(10000); app.emite("buenas a todos", "ANONYMOUS"); c.pasa(10000); ok("para todos", ultimo(a, "buenas a todos").otro.equals("TODOS") && ultimo(b, "buenas a todos") != null);
         app.emite("Nota: esto no es para NOTA", "PACO"); c.pasa(5000); ok("«Nota: …» no es una estación", ultimo(a, "Nota: esto no es para NOTA") != null);
         app.emite("", "30PING"); c.pasa(5000); ok("ping", a.e.verAnuncio().contains("30PING"), a.e.verAnuncio());
-        String largo = String.join("", Collections.nCopies(200, "ñ")); boolean no = false; try { a.e.manda("30B1", largo); } catch (Aviso e) { no = true; } ok("no deja mandar lo que no cabe", no, a.e.sitio("30B1"), a.e.sitio("TODOS"));
+        String largo = String.join("", Collections.nCopies(2000, "ñ")); boolean no = false; try { a.e.manda("30B1", largo); } catch (Aviso e) { no = true; } ok("no deja mandar lo que no cabe", no, a.e.sitio("30B1"), a.e.sitio("TODOS"));
         String justo = String.join("", Collections.nCopies(a.e.sitio("30B1"), "x")); a.e.manda("30B1", justo); ok("lo más largo", c.hasta(() -> estado(a, justo).equals("entregado"), 60) > 0);
         c.pasa(3 * 3600_000); long n = a.dicho.stream().filter(x -> x.startsWith("QTH")).count(); ok("anuncios en 3 horas", n >= 11 && n <= 20, n);
         c.separa(a, b); a.e.manda("30B1", "¿sigues ahí?"); c.pasa(120000); ok("si no contesta, espera", estado(a, "¿sigues ahí?").equals("espera"), estado(a, "¿sigues ahí?")); c.unen(a, b); ok("y sale al volver a oírlo", c.hasta(() -> estado(a, "¿sigues ahí?").equals("entregado"), 1800) > 0);
+    }
+
+    static String junto(Canal.Punto p, String autor) {
+        Map<Integer, java.util.regex.Matcher> v = new TreeMap<>(); int de = 0;
+        for (Mensaje m : p.e.verMensajes()) { java.util.regex.Matcher x = Partes.PARTE.matcher(m.texto); if (m.clase == Mensaje.OIDO && m.autor.equals(autor) && x.matches()) { v.put(Integer.parseInt(x.group(1)), x); de = Integer.parseInt(x.group(2)); } }
+        java.util.regex.Matcher[] w = new java.util.regex.Matcher[de]; v.forEach((k, x) -> w[k - 1] = x); return Partes.junta(w);
+    }
+
+    static void largos() {
+        String t = "Aquí va un mensaje largo, con acentos y emojis 😀, que no cabe en una sola ráfaga de la radio. ".repeat(4).trim(), url = "https://ejemplo.org/" + "a1b2c3".repeat(50);
+        for (String x : new String[]{t, url, "ñ".repeat(400), "uno\ndos ".repeat(40).trim()}) { StringBuilder b = new StringBuilder(); boolean bien = true; for (String p : Partes.trocea(x, "K7")) { java.util.regex.Matcher m = Partes.PARTE.matcher(p.trim()); bien &= m.matches() && p.getBytes(java.nio.charset.StandardCharsets.UTF_8).length <= 117; b.append(b.length() > 0 ? m.group(4) : "").append(m.group(5)); } ok("partir y juntar", bien && b.toString().equals(x)); }
+        Canal c = new Canal(31); Canal.Punto a = c.nueva("30A1"), r = c.nueva("30R1", "repetidor", "1"), b = c.nueva("30B1"); c.unen(a, r); c.unen(r, b); c.pasa(15 * 60_000);
+        a.e.manda("30B1", t); ok("largo, por un repetidor", c.hasta(() -> junto(b, "30A1").equals(t), 300) > 0 && c.hasta(() -> a.e.verMensajes().stream().filter(m -> m.clase == Mensaje.MIO).allMatch(m -> m.estado.equals("entregado")), 120) > 0, junto(b, "30A1").length(), b.llegados.size());
+        ok("se avisa al empezar y al acabar", b.llegados.size() == 2 && b.llegados.get(1).texto.equals(t), b.llegados.size());
+        // para todos, y a uno le falta la segunda parte
+        Canal d = new Canal(32); Canal.Punto p = d.nueva("30P1"), q = d.nueva("30Q1"); d.unen(p, q); p.e.manda("TODOS", t); d.hasta(() -> !junto(q, "30P1").isEmpty(), 60); d.separa(p, q); d.hasta(() -> p.dicho.stream().anyMatch(x -> x.startsWith("(2/")), 60); d.hasta(() -> p.desde < 0, 5); d.unen(p, q); d.pasa(120_000);
+        String f = junto(q, "30P1"), id = p.dicho.stream().filter(x -> x.startsWith("(1/")).findFirst().get().substring(5, 7); ok("falta la segunda", f.contains("[…]") && !f.startsWith("[…]"), f); long antes = p.dicho.stream().filter(x -> x.startsWith("(")).count();
+        q.e.manda("30P1", "PARTE? " + id + " 2"); ok("se pide y se repite solo esa", d.hasta(() -> junto(q, "30P1").equals(t), 120) > 0 && p.dicho.stream().filter(x -> x.startsWith("(")).count() == antes + 1);
+        long n = p.dicho.size(); p.e.apunta("nota ".repeat(500)); d.pasa(30_000); ok("las notas no se transmiten", p.dicho.stream().skip(n).noneMatch(x -> x.contains("nota")) && p.e.verMensajes().stream().anyMatch(m -> m.otro.equals(Estacion.NOTAS) && m.estado.equals("nota")));
+    }
+
+    static void copia() {
+        try {
+            Canal c = new Canal(41); String k = "ABCDEFGH23456789", k2 = "ZZZZEFGH23456789"; Canal.Punto a = c.nueva("30A1", "zona", "IN80DK", "mando", k, "mando_n", "500", "llave:30R1", k2, "llave_n:30R1", "900"), b = c.nueva("30B1"); c.unen(a, b);
+            a.e.manda("30B1", "hola \"tú\" \\ 😀\nadiós"); c.pasa(30_000); c.separa(a, b); a.e.manda("30B1", "sin salir"); a.e.apunta("una nota"); a.e.anota("30B1", "el vecino"); c.pasa(1000);
+            java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream(); a.e.exporta(o, "1"); byte[] z = o.toByteArray();
+            Canal d = new Canal(42); Canal.Punto n = d.nueva(null, "x", "y"); Memoria m = new Memoria("mando_n", "700"); Canal.Punto p = d.new Punto(); p.e = new Estacion(m, p, new Estacion.Oyente() { public void cambio(String j) { } public void llega(Mensaje x) { } }, new Random(1));
+            int v = p.e.importa(new java.io.ByteArrayInputStream(z)); d.pasa(1000);
+            ok("copia: mensajes", v == 3 && p.e.verMensajes().stream().anyMatch(x -> x.texto.equals("hola \"tú\" \\ 😀\nadiós") && x.estado.equals("entregado")), v);
+            ok("lo pendiente queda cancelado", p.e.verMensajes().stream().filter(x -> x.texto.equals("sin salir")).allMatch(x -> x.estado.equals("cancelado")));
+            ok("ajustes, claves y contadores", p.e.yo().equals("30A1") && p.e.valor("mando").equals(k) && p.e.valor("mando_n").equals("700") && p.e.clave("30R1").equals(k2) && p.e.valor("llave_n:30R1").equals("900") && m.c.get("30B1").nota.equals("el vecino"));
+            ok("dos veces no duplica", p.e.importa(new java.io.ByteArrayInputStream(z)) == 0 && p.e.verMensajes().size() == 3);
+            boolean no = false; try { p.e.importa(new java.io.ByteArrayInputStream("esto no es".getBytes())); } catch (Aviso e) { no = true; } ok("otro archivo, no", no);
+        } catch (java.io.IOException e) { ok("copia", false, e); }
     }
 
     static void repetidor() {
@@ -115,5 +149,5 @@ public class PruebaRed {
         ok("la clave ajena no sale hacia la pantalla", p.e.todo().contains("\"llaves\":\"30R2\"") && !p.e.todo().contains(k));
     }
 
-    public static void main(String[] a) { directo(); mando(); repetidor(); dosRepetidores(); puente(); posicion(); trajin(); System.out.println(mal == 0 ? "TODO BIEN" : "FALLAN " + mal); System.exit(mal); }
+    public static void main(String[] a) { directo(); largos(); copia(); mando(); repetidor(); dosRepetidores(); puente(); posicion(); trajin(); System.out.println(mal == 0 ? "TODO BIEN" : "FALLAN " + mal); System.exit(mal); }
 }

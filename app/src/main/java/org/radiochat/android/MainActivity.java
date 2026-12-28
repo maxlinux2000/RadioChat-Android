@@ -39,17 +39,19 @@ import org.json.JSONObject;
 import org.radiochat.android.nucleo.Aviso;
 import org.radiochat.android.nucleo.Estacion;
 import org.radiochat.android.nucleo.Grid;
+import org.radiochat.android.nucleo.Json;
 
 /** La pantalla: una página propia (assets/web) que habla con la estación. No carga nada de Internet: la app ni siquiera tiene permiso. */
 public final class MainActivity extends Activity implements RadioChat.Pantalla {
     private static final String PAGINA = "file:///android_asset/web/index.html";
-    private static final int MICRO = 1, LUGAR = 2, SEGUIR = 3, EXACTA = 4, QR = 5;
+    private static final int MICRO = 1, LUGAR = 2, SEGUIR = 3, EXACTA = 4, QR = 5, ANDAR = 6, GUARDA = 7, RECUPERA = 8;
     private RadioChat app;
     private WebView web;
     private boolean lista, visible;
     private volatile int cada = 300;                // ms entre medidas del nivel; el asistente las quiere más seguidas
     private volatile String abierta = "";
     private String porAbrir = "";
+    private Brujula brujula;
     private boolean preguntada;                     // si se ha pedido ya la ubicación exacta
 
     @Override
@@ -57,6 +59,7 @@ public final class MainActivity extends Activity implements RadioChat.Pantalla {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         app = (RadioChat) getApplication();
+        brujula = new Brujula(this);
         View arriba = new View(this), abajo = new View(this);
         arriba.setBackgroundColor(getColor(R.color.cabecera));
         abajo.setBackgroundColor(getColor(R.color.panel));
@@ -135,21 +138,57 @@ public final class MainActivity extends Activity implements RadioChat.Pantalla {
     }
 
     /** Se acaba de encender el móvil: hay que verse aunque esté puesto el bloqueo de deslizar, o la radio no podría arrancar. */
-    private void encima(boolean si) { if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(si); setTurnScreenOn(si); } }
+    @SuppressWarnings("deprecation")
+    private void encima(boolean si) {
+        if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(si); setTurnScreenOn(si); return; }
+        int m = android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | android.view.WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON;
+        if (si) getWindow().addFlags(m); else getWindow().clearFlags(m);
+    }
 
     /** radiochat://mando/ESTACIÓN/CLAVE, de un QR. La página pregunta antes de guardarla: un enlace también puede venir de una web. */
     private void clave(Uri u) {
         List<String> p = u.getPathSegments();
         if (!"mando".equals(u.getHost()) || p.size() < 2) { cambio(new Aviso("Ese código no es de RadioChat").json()); return; }
         // el nombre puede llevar una barra (EA4ABC/P): la clave es siempre lo último
-        porAbrir = "Mandos.recibe(" + JSONObject.quote(String.join("/", p.subList(0, p.size() - 1))) + "," + JSONObject.quote(p.get(p.size() - 1)) + ")";
+        porAbrir = "Mandos.recibe(" + JSONObject.quote(Json.une("/", p.subList(0, p.size() - 1))) + "," + JSONObject.quote(p.get(p.size() - 1)) + ")";
     }
 
     @Override
     protected void onActivityResult(int que, int como, Intent i) {
+        if (que == GUARDA || que == RECUPERA) { if (como == RESULT_OK && i != null && i.getData() != null) copia(que == GUARDA, i.getData()); return; }
         if (que != QR) return;
+        if (como == RESULT_OK && i != null && i.hasExtra("texto")) { porAbrir = "otroQR(" + JSONObject.quote(i.getStringExtra("texto")) + ")"; abrePendiente(); return; }
         if (como == RESULT_OK && i != null && i.getData() != null) { clave(i.getData()); abrePendiente(); }
         else if (como == RESULT_FIRST_USER) cambio(new Aviso("Sin permiso para la cámara no se puede escanear. Puedes escribir la clave").json());
+    }
+
+    /** Copia de seguridad, en el archivo que ha elegido la persona. En otro hilo: puede tardar. */
+    private void copia(boolean guarda, Uri u) {
+        new Thread(() -> {
+            String j;
+            try {
+                if (guarda) {
+                    try (java.io.OutputStream s = getContentResolver().openOutputStream(u, "wt")) { app.estacion.exporta(s, BuildConfig.VERSION_NAME); }
+                    j = "{\"t\":\"copia\",\"guardada\":true}";
+                } else {
+                    try (java.io.InputStream s = getContentResolver().openInputStream(u)) { j = "{\"t\":\"copia\",\"n\":" + app.estacion.importa(s) + "}"; }
+                }
+            } catch (Aviso x) {
+                j = x.json();
+            } catch (Exception x) {
+                Log.e("RadioChat", "copia", x);
+                j = new Aviso("Algo ha fallado: {n}", String.valueOf(x.getMessage())).json();
+            }
+            String k = j;
+            runOnUiThread(() -> { if (lista) web.evaluateJavascript("llega(" + k + ")", null); });
+        }).start();
+    }
+
+    private void elige(boolean guarda) {
+        Intent i = new Intent(guarda ? Intent.ACTION_CREATE_DOCUMENT : Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(guarda ? "application/zip" : "*/*");
+        if (guarda) i.putExtra(Intent.EXTRA_TITLE, "RadioChat-copia-" + new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new java.util.Date()) + ".zip");
+        try { startActivityForResult(i, guarda ? GUARDA : RECUPERA); }
+        catch (android.content.ActivityNotFoundException x) { cambio(new Aviso("Este móvil no tiene un selector de archivos").json()); }
     }
 
     private ComponentName alias() { return new ComponentName(this, "org.radiochat.android.Inicio"); }
@@ -186,6 +225,7 @@ public final class MainActivity extends Activity implements RadioChat.Pantalla {
         encima(false);
         app.principal.removeCallbacks(nivel);
         app.posicion.deja();
+        brujula(false);
         app.estacion.pausa(false);                  // que nadie se quede en pausa por salir a medias del asistente
         cada = 300;
         super.onStop();
@@ -237,9 +277,11 @@ public final class MainActivity extends Activity implements RadioChat.Pantalla {
         } else if (!Posicion.permitida(this)) {
             cambio(new Aviso("Sin permiso para la ubicación no se puede saber dónde estás").json());
             if (que == EXACTA) web.evaluateJavascript("cierraHoja()", null);
+            if (que == ANDAR) web.evaluateJavascript("Brujula.cierra()", null);
         } else if (que == LUGAR) lugar();
         else if (que == SEGUIR) sigue();
         else if (que == EXACTA) exacta();
+        else if (que == ANDAR) brujula(true);
     }
 
     @SuppressLint("MissingPermission")
@@ -292,6 +334,34 @@ public final class MainActivity extends Activity implements RadioChat.Pantalla {
         }
     }
 
+    /** Brújula hacia un punto: rumbo del móvil y posición, solo mientras está en pantalla. */
+    private void brujula(boolean si) {
+        brujula.para();
+        app.posicion.paraAndar();
+        if (si) getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        else { getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); return; }
+        if (!tiene(Manifest.permission.ACCESS_FINE_LOCATION) && !preguntada) { preguntada = true; pideLugar(ANDAR); return; }
+        if (!Posicion.permitida(this)) { pideLugar(ANDAR); return; }
+        cambio("{\"t\":\"brujula\",\"hay\":" + brujula.hay() + "}");
+        brujula.empieza(giro(), (g, f) -> cambio(String.format(Locale.US, "{\"t\":\"rumbo\",\"g\":%.1f,\"fiable\":%b}", g, f)));
+        try {
+            app.posicion.anda(l -> {
+                brujula.lugar(l);
+                cambio(String.format(Locale.US, "{\"t\":\"gps\",\"lat\":%.6f,\"lon\":%.6f,\"m\":%d,\"v\":%.1f,\"g\":%s}", l.getLatitude(), l.getLongitude(), Math.round(l.getAccuracy()),
+                        l.getSpeed(), l.hasBearing() ? String.format(Locale.US, "%.0f", l.getBearing()) : "null"));
+            });
+        } catch (Aviso e) {
+            cambio(e.json());
+            web.evaluateJavascript("Brujula.cierra()", null);
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private int giro() { return getWindowManager().getDefaultDisplay().getRotation(); }
+
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration c) { super.onConfigurationChanged(c); if (lista) web.evaluateJavascript("Brujula.vuelve()", null); }
+
     // ---------------------------------------------------------------- órdenes de la página
     private final class Puente {
         /** Devuelve "" o un aviso en JSON. Corre en un hilo del navegador. */
@@ -302,6 +372,11 @@ public final class MainActivity extends Activity implements RadioChat.Pantalla {
                 switch (o) {
                     case "lista": runOnUiThread(() -> { lista = true; cambio(e.todo()); abrePendiente(); }); break;
                     case "manda": e.manda(a, b); break;
+                    case "apunta": e.apunta(a); break;
+                    case "borranota": e.borraNota(Long.parseLong(a)); break;
+                    case "historial": { String h = e.historial(a); runOnUiThread(() -> cambio(h)); break; }
+                    case "guarda": runOnUiThread(() -> elige(true)); break;
+                    case "recupera": runOnUiThread(() -> elige(false)); break;
                     case "leido": e.leido(a); Avisos.quita(app, a); break;
                     case "abierta": abierta = a; break;
                     case "reintenta": e.reintenta(Long.parseLong(a)); break;
@@ -333,6 +408,8 @@ public final class MainActivity extends Activity implements RadioChat.Pantalla {
                     case "seguir": runOnUiThread(MainActivity.this::sigue); break;
                     case "exacta": runOnUiThread(MainActivity.this::exacta); break;
                     case "deja": runOnUiThread(app.posicion::deja); break;
+                    case "brujula": runOnUiThread(() -> MainActivity.this.brujula(a.equals("1"))); break;
+                    case "vibra": vibra(); break;
                     case "geo":
                         try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("geo:" + a + "?q=" + a + "(" + Uri.encode(b) + ")"))); }
                         catch (android.content.ActivityNotFoundException x) { throw new Aviso("No hay ninguna app de mapas instalada"); }
@@ -351,10 +428,27 @@ public final class MainActivity extends Activity implements RadioChat.Pantalla {
             }
         }
 
+        @SuppressWarnings("deprecation")
+        private void vibra() {
+            android.os.Vibrator v = (android.os.Vibrator) getSystemService(VIBRATOR_SERVICE);
+            long[] t = {0, 300, 150, 300};
+            if (v == null) return;
+            if (Build.VERSION.SDK_INT >= 26) v.vibrate(android.os.VibrationEffect.createWaveform(t, -1)); else v.vibrate(t, -1);
+        }
         private String vol(Estacion e) { return e.valor("volumen").isEmpty() ? "80" : e.valor("volumen"); }
         private void radio() { if (!app.audio.encendida()) throw new Aviso("La radio está apagada"); }
 
-        @JavascriptInterface public String idioma() { return getResources().getConfiguration().getLocales().get(0).getLanguage().toLowerCase(Locale.ROOT); }
+        @JavascriptInterface public String idioma() { String i = app.estacion.valor("idioma"); return !i.isEmpty() ? i : suyo().getLanguage().toLowerCase(Locale.ROOT); }
+        @SuppressWarnings("deprecation")
+        private Locale suyo() { android.content.res.Configuration c = getResources().getConfiguration(); return Build.VERSION.SDK_INT >= 24 ? c.getLocales().get(0) : c.locale; }
+        /** La página no funciona con un navegador interno tan viejo: se abre su ficha en la tienda. En Android 7 a 9 suele ser Chrome. */
+        @JavascriptInterface
+        public void actualiza() {
+            String p = Build.VERSION.SDK_INT >= 24 ? "com.android.chrome" : "com.google.android.webview";
+            for (String u : new String[]{"market://details?id=" + p, "https://play.google.com/store/apps/details?id=" + p})
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); return; }
+                catch (android.content.ActivityNotFoundException x) { Log.w("RadioChat", "no se abre " + u); }
+        }
         @JavascriptInterface public String clave(String otro) { return app.estacion.clave(otro); }
         @JavascriptInterface public boolean encima() { return Settings.canDrawOverlays(MainActivity.this); }
         @JavascriptInterface public boolean inicio() { return esInicio(); }

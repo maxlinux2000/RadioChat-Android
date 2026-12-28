@@ -16,4 +16,5 @@ public class Memoria implements Almacen {
     public void guarda(Contacto x) { c.put(x.indicativo, x); }
     public void borra(Contacto x) { c.remove(x.indicativo); }
     public void ajusta(String k, String v) { a.put(k, v); }
+    public void lote(Runnable r) { r.run(); }
 }

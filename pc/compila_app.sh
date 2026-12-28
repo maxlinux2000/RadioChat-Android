@@ -8,7 +8,7 @@ unset JAVA_TOOL_OPTIONS _JAVA_OPTIONS
 rm -rf construye/app && mkdir -p construye/app/{gen,clases}
 aapt2 compile --dir app/src/main/res -o construye/app/res.zip
 sed 's/<manifest /<manifest package="org.radiochat.android" /' app/src/main/AndroidManifest.xml > construye/app/AndroidManifest.xml
-aapt2 link -I "${RECURSOS_JAR:-$ANDROID_JAR}" --manifest construye/app/AndroidManifest.xml --min-sdk-version 26 --target-sdk-version 35 \
+aapt2 link -I "${RECURSOS_JAR:-$ANDROID_JAR}" --manifest construye/app/AndroidManifest.xml --min-sdk-version 23 --target-sdk-version 35 \
     -A app/src/main/assets --java construye/app/gen -o construye/app/sin_codigo.apk construye/app/res.zip
 mkdir -p construye/app/gen/org/radiochat/android
 echo 'package org.radiochat.android; final class BuildConfig { static final String VERSION_NAME = "prueba"; }' > construye/app/gen/org/radiochat/android/BuildConfig.java

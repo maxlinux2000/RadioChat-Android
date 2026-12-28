@@ -1,6 +1,7 @@
 package org.radiochat.android.nucleo;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.security.GeneralSecurityException;
 import java.util.Locale;
 import java.util.Random;
@@ -37,7 +38,7 @@ final class Mando {
         try {
             Mac m = Mac.getInstance("HmacSHA256");
             m.init(new SecretKeySpec(clave.getBytes(StandardCharsets.US_ASCII), "HmacSHA256"));
-            byte[] h = m.doFinal(String.join("|", tipo, de, para, texto, numero).getBytes(StandardCharsets.UTF_8));
+            byte[] h = m.doFinal(Json.une("|", Arrays.asList(tipo, de, para, texto, numero)).getBytes(StandardCharsets.UTF_8));
             long v = 0;
             for (int i = 0; i < 5; i++) v = v << 8 | (h[i] & 255);
             StringBuilder b = new StringBuilder();

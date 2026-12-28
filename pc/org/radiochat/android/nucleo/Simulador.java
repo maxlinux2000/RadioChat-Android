@@ -39,7 +39,7 @@ public class Simulador {
                 try { Thread.sleep(20); } catch (InterruptedException e) { return; }
             }
         }).start();
-        String shim = "<script>window.App={orden(o,a,b){const x=new XMLHttpRequest();x.open('POST','/pide?'+new URLSearchParams({o,a,b}),false);x.send();return x.responseText},idioma:()=>new URLSearchParams(location.search).get('idioma')||navigator.language.slice(0,2),version:()=>'PC',ahorro:()=>true,clave:o=>{const x=new XMLHttpRequest();x.open('GET','/clave?'+o,false);x.send();return x.responseText},encima:()=>false,inicio:()=>false};"
+        String shim = "<script>window.App={orden(o,a,b){const x=new XMLHttpRequest();x.open('POST','/pide?'+new URLSearchParams({o,a,b}),false);x.send();return x.responseText},idioma:()=>new URLSearchParams(location.search).get('idioma')||(()=>{const x=new XMLHttpRequest();x.open('GET','/valor?idioma',false);x.send();return x.responseText})()||navigator.language.slice(0,2),version:()=>'PC',ahorro:()=>true,clave:o=>{const x=new XMLHttpRequest();x.open('GET','/clave?'+o,false);x.send();return x.responseText},encima:()=>false,inicio:()=>false};"
                 + "addEventListener('load',async()=>{let n=-1;for(;;){try{const d=await(await fetch('/cambios?n='+n)).json();n=d.n;d.v.forEach(llega)}catch{await new Promise(r=>setTimeout(r,1000))}}})</script>";
         HttpServer s = HttpServer.create(new InetSocketAddress("127.0.0.1", puerto), 0);
         s.setExecutor(Executors.newCachedThreadPool());
@@ -58,6 +58,7 @@ public class Simulador {
             }
         });
         s.createContext("/clave", h -> manda(h, yo.e.clave(h.getRequestURI().getQuery()).getBytes(StandardCharsets.UTF_8), "text/plain"));
+        s.createContext("/valor", h -> manda(h, yo.e.valor(h.getRequestURI().getQuery()).getBytes(StandardCharsets.UTF_8), "text/plain"));
         s.createContext("/pide", h -> {
             Map<String, String> q = new HashMap<>();
             for (String x : h.getRequestURI().getRawQuery().split("&")) { String[] v = x.split("=", 2); q.put(v[0], URLDecoder.decode(v[1], "UTF-8")); }
@@ -67,6 +68,9 @@ public class Simulador {
                     switch (q.get("o")) {
                         case "lista": suelta(yo.e.todo()); break;
                         case "manda": yo.e.manda(A, B); break;
+                        case "apunta": yo.e.apunta(A); break;
+                        case "borranota": yo.e.borraNota(Long.parseLong(A)); break;
+                        case "historial": suelta(yo.e.historial(A)); break;
                         case "leido": yo.e.leido(A); break;
                         case "reintenta": yo.e.reintenta(Long.parseLong(A)); break;
                         case "cancela": yo.e.cancela(Long.parseLong(A)); break;

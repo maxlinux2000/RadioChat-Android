@@ -6,7 +6,7 @@ public final class Mensaje {
     public long n, hora, ultimo;
     public int clase, ref = -1, snr, intentos;
     public String otro = "", autor = "", texto = "", via = "", previo = "";
-    /** cola, enviando, enviado, camino, entregado, espera, fallo, cancelado, hecho o recibido. */
+    /** cola, enviando, enviado, camino, entregado, espera, fallo, cancelado, hecho, recibido o nota. */
     public String estado = "cola";
     public boolean leido, auto;
     int repasos;                                    // veces que se ha preguntado si llegó; no se guarda
