@@ -8,6 +8,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #casa,#chat{height:100%;display:flex;flex-direction:column}
 .cab{background:var(--cab);color:var(--sobre);min-height:60px;padding:6px 6px 6px 18px;display:flex;align-items:center;gap:6px;flex:none}.cab h1{font-size:21px;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cab .ic{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;flex:none}.cab :focus-visible{outline-color:currentColor}.ic:active{background:#ffffff22}
+.cab .power{width:42px;height:42px;margin:3px 4px 3px 2px;background:#c62828;color:#fff}.cab .power.off{background:none;box-shadow:inset 0 0 0 2px currentColor;opacity:.75}
 .canal{display:flex;align-items:center;gap:7px;font-size:13px;min-height:44px;padding:0 6px;white-space:nowrap}.canal::before{content:"";width:9px;height:9px;border-radius:50%;background:#6fe0a4}.canal.ocupado::before{background:#ffca4b}.canal.tx::before{background:#ff8a4c}.canal.off::before{background:#ffffff70}
 #apagada{background:var(--mio);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;font-size:14.5px}#apagada button{color:var(--acento);font-weight:600;min-height:40px;padding:0 6px}
 main{flex:1;min-height:0;overflow:auto;position:relative}#p-radio,#p-ajustes,#p-gente{background:var(--fondo)}

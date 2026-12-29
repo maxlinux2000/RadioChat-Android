@@ -19,6 +19,7 @@ Vous écrivez, et le téléphone émet le texte par votre talkie sous forme d'un
 - **✓ et ✓✓** comme dans toute messagerie, avec répétitions. Si quelqu'un est hors de portée, le message attend.
 - **Réseau :** les messages passent de station en station. En **mode répéteur**, un téléphone avec son talkie sur un point haut sert à tous.
 - **Continue d'écouter** écran éteint, prévient et permet de répondre depuis la notification.
+- **S'éteint** avec le bouton rouge ⏻ en haut, depuis la notification ou en fermant la fenêtre dans la liste des apps récentes. Après une fermeture de fenêtre, elle se rallume à l'ouverture de l'app.
 - Compatible avec RadioChat pour ordinateur et avec l'application [Rattlegram](https://github.com/aicodix/rattlegram) d'origine, qui ne confirme pas.
 - **Votre position** en un geste, envoyée sous forme de localisateur à 10 caractères (`IN80DK50NA`), environ 20 × 30 m. Elle peut aussi **suivre
   votre zone** en voyage.

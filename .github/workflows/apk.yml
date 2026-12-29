@@ -1,12 +1,11 @@
 # Compila y prueba RadioChat para Android.
-#  - Con cada cambio: el APK queda en la página de esa ejecución, en «Artifacts».
+#  - A mano (Actions → APK → Run workflow) o con un pull request: el APK queda en la página de esa ejecución, en «Artifacts».
 #  - Al subir una etiqueta como v0.1.0: además publica una versión en Releases.
 # Para que las actualizaciones se instalen encima, pon tu firma en los secretos FIRMA_BASE64 y FIRMA_CLAVE (empaqueta/crea_firma.sh).
 name: APK
 on:
   push:
-    branches: [main, master]
-    tags: ["v*"]
+    tags: ["v*"]                                  # sin ramas: main y la etiqueta se suben juntas, y compilaba dos veces
   pull_request:
   workflow_dispatch:
 permissions:

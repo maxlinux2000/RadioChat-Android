@@ -19,6 +19,7 @@ Scrivi, e il telefono trasmette il testo dal tuo walkie-talkie come un suono di 
 - **✓ e ✓✓** come in ogni chat, con ripetizioni. Se qualcuno è fuori portata, il messaggio aspetta.
 - **Rete:** i messaggi passano di stazione in stazione. In **modo ripetitore**, un telefono con il suo walkie-talkie in un posto alto serve tutti.
 - **Continua ad ascoltare** a schermo spento, avvisa e permette di rispondere dalla notifica.
+- **Si spegne** con il pulsante rosso ⏻ in alto, dalla notifica o chiudendo la finestra nell'elenco delle app recenti. Se hai chiuso la finestra, si riaccende quando apri l'app.
 - Compatibile con RadioChat per computer e con l'app [Rattlegram](https://github.com/aicodix/rattlegram) originale, che non conferma.
 - **La tua posizione** con un tocco, inviata come localizzatore di 10 caratteri (`IN80DK50NA`), circa 20 × 30 m. Può anche **seguire la tua zona**
   mentre viaggi.

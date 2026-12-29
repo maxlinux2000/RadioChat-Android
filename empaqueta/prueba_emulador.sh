@@ -33,6 +33,12 @@ if grep -q "RadioChat.*módem correcto" salida/registro.txt; then echo "OK   mó
 if grep -q "mapa listo, lugares: [1-9]" salida/registro.txt; then echo "OK   mapa"; else echo "MAL  el mapa no carga"; grep "RadioChat.*página" salida/registro.txt || true; mal=1; fi
 if grep "página: Uncaught" salida/registro.txt; then echo "MAL  hay un error en la página"; mal=1; else echo "OK   página sin errores"; fi
 if grep -q "isForeground=true" salida/servicio.txt; then echo "OK   escucha en segundo plano"; else echo "::warning::En el emulador no se ha visto el servicio en segundo plano"; fi
+# Cerrar la ventana en recientes apaga la radio. Solo avisa: el gesto depende de la pantalla del emulador
+read -r an al <<< "$(adb shell wm size | tr -d '\r' | grep -oE '[0-9]+x[0-9]+' | tail -1 | tr x ' ')"
+adb shell input keyevent 187; sleep 3
+adb shell input swipe $((an / 2)) $((al / 2)) $((an / 2)) 10 150; sleep 3
+if adb logcat -d | grep -q "ventana cerrada: se apaga la radio" && ! adb shell dumpsys activity services $app | grep -q "isForeground=true"
+then echo "OK   al cerrar la ventana se apaga"; else echo "::warning::No se ha podido comprobar que se apague al cerrar la ventana"; fi
 # Arrancar con el móvil: se activa a mano en la base de datos y se reinicia. Si falla solo avisa: depende mucho del emulador
 arranque() {
     adb root && sleep 5 && timeout 60 adb wait-for-device || return 1

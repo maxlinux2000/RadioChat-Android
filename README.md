@@ -20,6 +20,7 @@ reciben, lo confirman y lo llevan a quien no os oye directamente.
 - **✓ y ✓✓** como en cualquier chat, con reintentos. Si alguien está fuera de alcance, el mensaje espera.
 - **Red:** los mensajes pasan de estación en estación. Con el **modo repetidor**, un teléfono con su walkie en un sitio alto da servicio a todos.
 - **Sigue escuchando** con la pantalla apagada, avisa y deja contestar desde la notificación.
+- **Se apaga** con el botón rojo ⏻ de arriba, desde la notificación o al cerrar la ventana en la lista de recientes. Al volver a abrir la app tras cerrar la ventana, se enciende sola.
 - Se entiende con RadioChat para ordenador (0.12.0 o posterior) y con la app [Rattlegram](https://github.com/aicodix/rattlegram) original, que no confirma.
 - **Tu posición** en un toque: se manda como un localizador de 10 caracteres (`IN80DK50NA`), que son unos 20 × 30 m. Y puede **seguir tu zona**
   mientras viajas.
@@ -68,7 +69,7 @@ clave y enseña un QR; escanéalo con el móvil del repetidor y con el que vaya 
 `bash empaqueta/compila.sh`, con un JDK 17 o posterior y el SDK de Android. En GitHub lo hace `.github/workflows/apk.yml`, que además lo prueba en
 un emulador. Para que cada versión se instale encima de la anterior necesitas tu propia firma: `bash empaqueta/crea_firma.sh`.
 ```
-git tag v0.9.0 && git push origin v0.9.0
+git tag v0.9.2 && git push origin v0.9.2
 ```
 
 ## Por dentro

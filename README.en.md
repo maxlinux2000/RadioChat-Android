@@ -19,6 +19,7 @@ You type, and the phone sends the text through your handheld as a one-second sou
 - **✓ and ✓✓** as in any chat, with retries. If someone is out of range, the message waits.
 - **Network:** messages hop from station to station. In **repeater mode**, a phone with its handheld on high ground serves everyone.
 - **Keeps listening** with the screen off, notifies you and lets you reply from the notification.
+- **Turns off** with the red ⏻ button at the top, from the notification, or by closing the window in the recent apps list. If you closed the window, it turns back on when you open the app.
 - Works with RadioChat for computers and with the original [Rattlegram](https://github.com/aicodix/rattlegram) app, which does not confirm.
 - **Your position** in one tap, sent as a 10-character locator (`IN80DK50NA`), about 20 × 30 m. It can also **follow your locator** as you travel.
 - **Long messages** in parts, like SMS; **my notes**, never transmitted; **search** in each conversation; **backup**, which also opens on the computer; and a

@@ -147,8 +147,11 @@ final class AudioRadio implements Aire {
     private interface Audio { short[] hazlo(); }
 
     private void suena(Audio a) {
-        emitiendo = true;
-        corta = false;
+        synchronized (this) {                       // si se acaba de apagar, ya no sale nada
+            if (hilo == null) return;
+            emitiendo = true;
+            corta = false;
+        }
         new Thread(() -> {
             AudioTrack p = null;
             try {

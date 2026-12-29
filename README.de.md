@@ -19,6 +19,7 @@ Du schreibst, und das Telefon sendet den Text als Ton von einer Sekunde über de
 - **✓ und ✓✓** wie in jedem Chat, mit Wiederholungen. Ist jemand außer Reichweite, wartet die Nachricht.
 - **Netz:** Nachrichten wandern von Station zu Station. Im **Relaisbetrieb** dient ein Telefon mit Funkgerät an einem hohen Ort allen.
 - **Hört weiter zu** bei ausgeschaltetem Bildschirm, benachrichtigt und lässt dich direkt antworten.
+- **Geht aus** mit dem roten Knopf ⏻ oben, über die Benachrichtigung oder wenn du das Fenster in der Liste der letzten Apps schließt. Nach dem Schließen des Fensters geht es beim Öffnen der App wieder an.
 - Versteht sich mit RadioChat für Computer und mit der ursprünglichen App [Rattlegram](https://github.com/aicodix/rattlegram), die nicht bestätigt.
 - **Deine Position** mit einem Tipp, gesendet als 10-stelliger Locator (`IN80DK50NA`), etwa 20 × 30 m. Der Locator kann dir unterwegs auch
   **folgen**.

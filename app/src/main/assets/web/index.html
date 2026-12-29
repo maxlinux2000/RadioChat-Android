@@ -19,6 +19,7 @@ window.onerror=function(){return true}})();
 <symbol id="i-gente" viewBox="0 0 24 24"><path d="M12 13v8M8 21h8M8.5 9.5a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0M5.5 15a8.5 8.5 0 0 1 0-11M18.5 4a8.5 8.5 0 0 1 0 11"/></symbol>
 <symbol id="i-radio" viewBox="0 0 24 24"><path d="M8 8V2M7 8h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9a1 1 0 0 1 1-1zM9 12h6M9 16h.01M12 16h.01M15 16h.01M9 19h.01M12 19h.01M15 19h.01"/></symbol>
 <symbol id="i-ajustes" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM8 14.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z"/></symbol>
+<symbol id="i-apaga" viewBox="0 0 24 24"><path d="M12 3v9M6.5 6.8a8 8 0 1 0 11 0"/></symbol>
 <symbol id="i-atras" viewBox="0 0 24 24"><path d="M20 12H4M11 5l-7 7 7 7"/></symbol>
 <symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
 <symbol id="i-manda" viewBox="0 0 24 24"><path d="M4 12l16-8-5 16-3.5-6.5z"/></symbol>
@@ -30,7 +31,7 @@ window.onerror=function(){return true}})();
 <symbol id="i-todos" viewBox="0 0 24 24"><path d="M12 12h.01M8.5 15.5a5 5 0 0 1 0-7M15.500 8.500a5 5 0 0 1 0 7M5.600 18.400a9 9 0 0 1 0-12.800M18.400 5.600a9 9 0 0 1 0 12.800"/></symbol>
 </defs></svg>
 <div id="casa">
- <header class="cab"><h1 id="titulo">RadioChat</h1><button id="canal" class="canal"></button><button class="ic" id="ver-mapa" aria-label="Mapa" hidden><svg><use href="#i-mapa"/></svg></button><button class="ic" id="buscar" aria-label="Buscar"><svg><use href="#i-busca"/></svg></button></header>
+ <header class="cab"><h1 id="titulo">RadioChat</h1><button id="canal" class="canal"></button><button class="ic" id="ver-mapa" aria-label="Mapa" hidden><svg><use href="#i-mapa"/></svg></button><button class="ic" id="buscar" aria-label="Buscar"><svg><use href="#i-busca"/></svg></button><button class="ic power" id="power" data-o="apaga"><svg><use href="#i-apaga"/></svg></button></header>
  <div id="apagada" hidden><span>La radio está apagada: no se recibe nada.</span><button data-o="enciende">Encender</button></div>
  <main id="p-chats"><input id="filtro" type="search" placeholder="Buscar" aria-label="Buscar" hidden autocomplete="off"><div id="chats"></div><button id="nuevo" class="redondo" aria-label="Mensaje nuevo"><svg><use href="#i-mas"/></svg></button></main>
  <main id="p-gente" hidden><div id="gente"></div></main>

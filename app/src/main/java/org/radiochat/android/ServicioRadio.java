@@ -9,7 +9,7 @@ import android.os.IBinder;
 import android.os.PowerManager;
 import android.util.Log;
 
-/** Mantiene la radio encendida con la pantalla apagada o en otra app. Mientras funciona hay un aviso fijo. */
+/** Mantiene la radio encendida con la pantalla apagada o en otra app, hasta que se cierra la ventana. Mientras funciona hay un aviso fijo. */
 public final class ServicioRadio extends Service {
     static final String PARA = "org.radiochat.android.PARA";
     private PowerManager.WakeLock despierto;
@@ -42,6 +42,13 @@ public final class ServicioRadio extends Service {
         Avisos.quitaToca(this);
         RadioChat.app().posicion.sigue(RadioChat.app().posicion.toca());
         return START_NOT_STICKY;
+    }
+
+    /** Se ha quitado la app de la lista de recientes: que no siga transmitiendo sola. Al volver a abrirla se enciende otra vez. */
+    @Override
+    public void onTaskRemoved(Intent i) {
+        Log.i("RadioChat", "ventana cerrada: se apaga la radio");
+        stopSelf();
     }
 
     @Override
