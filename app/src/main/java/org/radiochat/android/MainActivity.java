@@ -17,6 +17,8 @@ import android.os.Bundle;
 import android.os.PowerManager;
 import android.provider.Settings;
 import android.util.Log;
+import android.view.InputDevice;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.ConsoleMessage;
@@ -47,6 +49,7 @@ public final class MainActivity extends Activity implements RadioChat.Pantalla {
     private static final int MICRO = 1, LUGAR = 2, SEGUIR = 3, EXACTA = 4, QR = 5, ANDAR = 6, GUARDA = 7, RECUPERA = 8;
     private RadioChat app;
     private WebView web;
+    private long avisoCable;
     private boolean lista, visible;
     private volatile int cada = 300;                // ms entre medidas del nivel; el asistente las quiere más seguidas
     private volatile String abierta = "";
@@ -249,6 +252,34 @@ public final class MainActivity extends Activity implements RadioChat.Pantalla {
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
         web.evaluateJavascript("atras()", r -> { if (!"true".equals(r)) moveTaskToBack(true); });
+    }
+
+    /**
+     * El botón de los auriculares es solo una bajada de tensión en el micrófono: el audio del walkie, o la radiofrecuencia que coge el cable,
+     * pueden parecer pulsaciones. Sin esto, una larga abre el asistente de voz. Solo llegan aquí con la app a la vista y la pantalla encendida.
+     */
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent e) {
+        if (!delCable(e)) return super.dispatchKeyEvent(e);
+        if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
+            Log.w("RadioChat", "Pulsación falsa del cable: " + KeyEvent.keyCodeToString(e.getKeyCode()));
+            if (lista && System.currentTimeMillis() - avisoCable > 60_000) {
+                avisoCable = System.currentTimeMillis();
+                web.evaluateJavascript("botonCable()", null);
+            }
+        }
+        return true;
+    }
+
+    private static boolean delCable(KeyEvent e) {
+        switch (e.getKeyCode()) {
+            case KeyEvent.KEYCODE_HEADSETHOOK: case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE: case KeyEvent.KEYCODE_VOICE_ASSIST: return true;
+            case KeyEvent.KEYCODE_VOLUME_UP: case KeyEvent.KEYCODE_VOLUME_DOWN:      // los del propio teléfono sí valen
+                InputDevice d = e.getDevice();
+                String n = d == null ? "" : d.getName().toLowerCase(Locale.ROOT);
+                return n.contains("headset") || n.contains("jack");
+            default: return false;
+        }
     }
 
     @Override public void cambio(String json) { if (lista && visible) web.evaluateJavascript("llega(" + json + ")", null); }

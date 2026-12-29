@@ -43,6 +43,7 @@ Pour essayer sans talkies, deux téléphones côte à côte suffisent, par le ha
 |---|---|
 | Rien n'arrive, mais on entend la tonalité | Montez la tonalité préalable à 800 ou 1000 ms |
 | Les messages arrivent, mais pas les ✓✓ | Montez « Attente avant de répondre » à 2500 ms |
+| L'assistant vocal s'ouvre à la réception | Le câble déclenche le « bouton du casque ». Baissez le volume du talkie, éloignez-le de l'autre radio et gardez RadioChat à l'écran. Écran éteint, l'app ne peut pas l'éviter : désactivez l'app « Google » |
 | Le talkie émet tout seul | Ce sont les sons du téléphone : activez « Ne pas déranger » |
 | Il ne reçoit plus écran éteint | Réglages → Désactiver l'économie de batterie |
 

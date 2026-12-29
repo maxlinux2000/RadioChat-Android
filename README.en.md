@@ -42,6 +42,7 @@ To try it without handhelds, two phones side by side are enough, using the speak
 |---|---|
 | Nothing arrives, but the tone is heard | Raise the lead-in tone to 800 or 1000 ms |
 | Messages arrive, but not the ✓✓ | Raise "Wait before replying" to 2500 ms |
+| The voice assistant opens while receiving | The cable triggers the "headset button". Turn the handheld's volume down, move it away from the other radio and keep RadioChat on screen. With the screen off the app can't prevent it: disable the "Google" app |
 | The handheld transmits by itself | Those are phone sounds: turn on "Do not disturb" |
 | It stops receiving with the screen off | Settings → Turn off battery saving |
 

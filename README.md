@@ -46,6 +46,7 @@ Para probar sin walkies bastan dos teléfonos cerca, por el altavoz.
 |---|---|
 | Al otro lado no llega nada, pero se oye el tono | Sube «Tono previo» a 800 o 1000 ms |
 | Llegan los mensajes, pero no los ✓✓ | Sube «Espera antes de contestar» a 2500 ms |
+| Se abre el asistente de voz al recibir | El cable hace saltar el «botón de los auriculares». Baja el volumen del walkie, aléjalo de la otra emisora y deja RadioChat a la vista. Con la pantalla apagada la app no puede evitarlo: inhabilita la app «Google» |
 | El walkie transmite solo | Son sonidos del teléfono: activa «No molestar» |
 | Deja de recibir con la pantalla apagada | Ajustes → Quitar el ahorro de batería |
 

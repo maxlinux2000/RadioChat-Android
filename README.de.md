@@ -43,6 +43,7 @@ Zum Ausprobieren ohne Funkgeräte genügen zwei Telefone nebeneinander, über de
 |---|---|
 | Es kommt nichts an, aber der Ton ist zu hören | Vorlaufton auf 800 oder 1000 ms erhöhen |
 | Nachrichten kommen an, aber keine ✓✓ | „Wartezeit vor dem Antworten“ auf 2500 ms erhöhen |
+| Beim Empfang öffnet sich der Sprachassistent | Das Kabel löst die „Headset-Taste“ aus. Funkgerät leiser stellen, Abstand zum anderen Funkgerät vergrößern und RadioChat im Vordergrund lassen. Bei ausgeschaltetem Bildschirm kann die App das nicht verhindern: die App „Google“ deaktivieren |
 | Das Funkgerät sendet von allein | Das sind Töne des Telefons: „Bitte nicht stören“ einschalten |
 | Kein Empfang bei ausgeschaltetem Bildschirm | Einstellungen → Energiesparen ausschalten |
 

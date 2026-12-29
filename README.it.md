@@ -43,6 +43,7 @@ Per provare senza walkie-talkie bastano due telefoni vicini, con l'altoparlante.
 |---|---|
 | Non arriva nulla, ma si sente il tono | Alza il tono iniziale a 800 o 1000 ms |
 | I messaggi arrivano, ma non i ✓✓ | Alza «Attesa prima di rispondere» a 2500 ms |
+| Si apre l'assistente vocale in ricezione | Il cavo fa scattare il «pulsante delle cuffie». Abbassa il volume del walkie-talkie, allontanalo dall'altra radio e tieni RadioChat sullo schermo. A schermo spento l'app non può evitarlo: disattiva l'app «Google» |
 | Il walkie-talkie trasmette da solo | Sono i suoni del telefono: attiva «Non disturbare» |
 | Non riceve più a schermo spento | Impostazioni → Disattiva il risparmio batteria |
 
